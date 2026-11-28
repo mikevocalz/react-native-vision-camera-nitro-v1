@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include <VisionCameraResizer/HybridGPUFrameSpec.hpp>
 #include "vulkan/VulkanBufferView.hpp"
+#include <VisionCameraResizer/HybridGPUFrameSpec.hpp>
 
 #include <memory>
 #include <mutex>

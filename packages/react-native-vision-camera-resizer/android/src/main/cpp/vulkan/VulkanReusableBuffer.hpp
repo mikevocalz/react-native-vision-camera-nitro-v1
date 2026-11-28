@@ -6,10 +6,10 @@
 
 #pragma once
 
+#include "vulkan/VulkanBufferView.hpp"
 #include <VisionCameraResizer/ChannelOrder.hpp>
 #include <VisionCameraResizer/DataType.hpp>
 #include <VisionCameraResizer/PixelLayout.hpp>
-#include "vulkan/VulkanBufferView.hpp"
 
 #include <cstddef>
 #include <cstdint>

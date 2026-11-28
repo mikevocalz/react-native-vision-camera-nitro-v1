@@ -1,10 +1,9 @@
 package com.margelo.nitro.camera.hybrids
 
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.invoke
-
 import com.margelo.nitro.camera.HybridNativeThreadSpec
 import com.margelo.nitro.camera.utils.IdentifiableExecutor
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.invoke
 
 class HybridNativeThread(
   val executor: IdentifiableExecutor,

@@ -6,13 +6,13 @@
 
 #pragma once
 
-#include <VisionCameraResizer/ResizerOptions.hpp>
 #include "utils/OutputBufferLayout.hpp"
 #include "vulkan/VulkanBufferView.hpp"
 #include "vulkan/VulkanDynamicDispatch.hpp"
 #include "vulkan/VulkanHardwareBufferInterop.hpp"
 #include "vulkan/VulkanPhysicalDeviceSelector.hpp"
 #include "vulkan/VulkanReusableBuffer.hpp"
+#include <VisionCameraResizer/ResizerOptions.hpp>
 
 #include <android/hardware_buffer.h>
 #include <array>
