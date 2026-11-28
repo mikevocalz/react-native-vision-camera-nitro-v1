@@ -33,10 +33,19 @@ namespace margelo::nitro::camera {
     }
   }
 
+  bool HybridNativeThreadSpecSwift::isOnThread() {
+    auto __result = _swiftPart.isOnThread();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridNativeThreadSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("id", &HybridNativeThreadSpecSwift::getId);
       clazz.registerHybridMethod("runOnThread", &HybridNativeThreadSpecSwift::runOnThread);
+      clazz.registerHybridMethod("isOnThread", &HybridNativeThreadSpecSwift::isOnThread);
     });
     return hybridClass;
   }

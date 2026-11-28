@@ -27,6 +27,7 @@ namespace margelo::nitro::camera::worklets::adapters::VisionCamera {
 
     std::string getId() const;
     void runOnThread(const Callback<void()>& task) const;
+    bool isOnThread() const;
 
     friend bool operator==(const HybridNativeThreadSpecCxx& lhs, const HybridNativeThreadSpecCxx& rhs) noexcept {
       return lhs.getNativeObject() == rhs.getNativeObject();
