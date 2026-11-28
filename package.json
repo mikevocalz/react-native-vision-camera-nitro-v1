@@ -1,6 +1,6 @@
 {
   "name": "react-native-vision-camera-monorepo",
-  "packageManager": "bun@1.3.14",
+  "packageManager": "bun@1.4.5",
   "type": "module",
   "private": true,
   "description": "Monorepo for react-native-vision-camera packages, documentation, and example apps.",
