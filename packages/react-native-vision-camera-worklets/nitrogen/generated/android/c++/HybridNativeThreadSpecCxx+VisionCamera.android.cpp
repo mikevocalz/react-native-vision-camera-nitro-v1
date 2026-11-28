@@ -15,6 +15,7 @@
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <VisionCameraWorklets/private/HybridNativeThreadSpecCxx+VisionCamera+JNI.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
 #include <VisionCamera/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 
@@ -42,6 +43,15 @@ namespace margelo::nitro::camera::worklets::adapters::VisionCamera {
       throw std::invalid_argument("Cannot call NativeThread.runOnThread on an empty or incompatible C++ adapter.");
     }
     __implementation->runOnThread(JNIConverter<margelo::nitro::Callback<void()>, jni::local_ref<JCallback<margelo::nitro::camera::JCallback_void::JavaPart>>>::toJNI(task));
+  }
+
+  bool HybridNativeThreadSpecCxx::isOnThread() const {
+    auto __implementation = std::dynamic_pointer_cast<margelo::nitro::camera::JHybridNativeThreadSpec>(getNativeObject());
+    if (__implementation == nullptr) [[unlikely]] {
+      throw std::invalid_argument("Cannot call NativeThread.isOnThread on an empty or incompatible C++ adapter.");
+    }
+    auto __result = __implementation->isOnThread();
+    return JNIConverter<bool, jboolean>::fromJNI(__result);
   }
 
 } // namespace margelo::nitro::camera::worklets::adapters::VisionCamera

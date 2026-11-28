@@ -532,6 +532,7 @@ namespace margelo::nitro::camera::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__camera__HybridNativeThreadSpec_ create_std__shared_ptr_margelo__nitro__camera__HybridNativeThreadSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__camera__HybridNativeThreadSpec_(const std::shared_ptr<HybridObject>& value);
+  using Result_bool = Result<bool, margelo::nitro::camera::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__camera__HybridNativeThreadFactorySpec_ = std::shared_ptr<margelo::nitro::camera::HybridNativeThreadFactorySpecSwift>;
   using std__weak_ptr_margelo__nitro__camera__HybridNativeThreadFactorySpec_ = std::weak_ptr<margelo::nitro::camera::HybridNativeThreadFactorySpecSwift>;
   inline std__weak_ptr_margelo__nitro__camera__HybridNativeThreadFactorySpec_ weakify_std__shared_ptr_margelo__nitro__camera__HybridNativeThreadFactorySpec_(const std__shared_ptr_margelo__nitro__camera__HybridNativeThreadFactorySpec_& value) {
@@ -547,7 +548,6 @@ namespace margelo::nitro::camera::swift_bridge {
   using Callback_void_double = Callback<void(double)>;
   Result<void, margelo::nitro::camera::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
   Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::camera::swift_bridge::ResultTag>(double param0)> closure);
-  using Result_bool = Result<bool, margelo::nitro::camera::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__camera__HybridCameraExtensionSpec_ = std::shared_ptr<margelo::nitro::camera::HybridCameraExtensionSpecSwift>;
   using std__weak_ptr_margelo__nitro__camera__HybridCameraExtensionSpec_ = std::weak_ptr<margelo::nitro::camera::HybridCameraExtensionSpecSwift>;
   inline std__weak_ptr_margelo__nitro__camera__HybridCameraExtensionSpec_ weakify_std__shared_ptr_margelo__nitro__camera__HybridCameraExtensionSpec_(const std__shared_ptr_margelo__nitro__camera__HybridCameraExtensionSpec_& value) {

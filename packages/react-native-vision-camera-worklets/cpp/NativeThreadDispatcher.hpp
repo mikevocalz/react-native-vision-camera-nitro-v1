@@ -19,10 +19,13 @@ namespace margelo::nitro::camera::worklets {
 /**
  * An implementation of `nitro::Dispatcher` that uses a `NativeThread` to run its jobs.
  *
- * A `NativeThread` may run on a pooled OS Thread (e.g. a serial `DispatchQueue`), so
- * `isOnDispatcher()` tracks whether the caller is inside a job this Dispatcher started.
+ * Native outputs (e.g. the `CameraFrameOutput`) call into JS on their `NativeThread`
+ * directly, outside of any job this Dispatcher started. A `NativeThread` may also run
+ * on a pooled OS Thread (e.g. a serial `DispatchQueue`), so neither a `thread_local`
+ * nor a `std::thread::id` can tell whether the caller is on it. `isOnDispatcher()`
+ * therefore asks the `NativeThread` itself.
  */
-class NativeThreadDispatcher : public nitro::Dispatcher, public std::enable_shared_from_this<NativeThreadDispatcher> {
+class NativeThreadDispatcher : public nitro::Dispatcher {
 public:
   explicit NativeThreadDispatcher(NativeThread thread) : _thread(std::move(thread)) {}
 
@@ -30,28 +33,10 @@ public:
     throw std::runtime_error("runSync(...) is not implemented for NativeThreadDispatcher!");
   }
   void runAsync(std::function<void()>&& function) override {
-    std::weak_ptr<NativeThreadDispatcher> weakSelf = weak_from_this();
-    _thread.runOnThread(Callback<void()>::make([weakSelf, function = std::move(function)]() {
-      auto self = weakSelf.lock();
-      const NativeThreadDispatcher* previous = currentDispatcher();
-      currentDispatcher() = self.get();
-      try {
-        function();
-      } catch (...) {
-        currentDispatcher() = previous;
-        throw;
-      }
-      currentDispatcher() = previous;
-    }));
+    _thread.runOnThread(Callback<void()>::make(std::move(function)));
   }
   bool isOnDispatcher() override {
-    return currentDispatcher() == this;
-  }
-
-private:
-  static const NativeThreadDispatcher*& currentDispatcher() {
-    static thread_local const NativeThreadDispatcher* dispatcher = nullptr;
-    return dispatcher;
+    return _thread.isOnThread();
   }
 
 private:

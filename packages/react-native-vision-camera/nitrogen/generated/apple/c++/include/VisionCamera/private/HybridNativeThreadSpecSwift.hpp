@@ -59,6 +59,7 @@ namespace margelo::nitro::camera {
     swift::String getId();
     // Methods
     void runOnThread(const Callback<void()>& task);
+    bool isOnThread();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

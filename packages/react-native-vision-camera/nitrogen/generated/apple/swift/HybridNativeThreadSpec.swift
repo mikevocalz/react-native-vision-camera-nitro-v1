@@ -17,6 +17,7 @@ public protocol HybridNativeThreadSpec_protocol: HybridNativeThreadSpec_base, Hy
 
   // Methods
   func runOnThread(task: any Callback<(), Void>) throws -> Void
+  func isOnThread() throws -> Bool
 
   // Static Properties
 
