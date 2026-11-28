@@ -62,7 +62,7 @@ on:
 env:
   USE_CCACHE: 1
   HARNESS_AWS_REGION: us-west-2
-  HARNESS_DEVICE_FARM_PROJECT_ARN: arn:aws:devicefarm:us-west-2:633665345122:project:210b1942-012b-4653-9673-f3ff91c5e649
+  HARNESS_DEVICE_FARM_PROJECT_ARN: ${{ vars.HARNESS_DEVICE_FARM_PROJECT_ARN }}
   HARNESS_XCODE_VERSION: "26.2"
   HARNESS_PROJECT_ROOT: apps/simple-camera
   HARNESS_ANDROID_APP_BUILD_OUTPUT: apps/simple-camera/android/app/build/outputs/apk/debug/app-debug.apk
@@ -212,7 +212,11 @@ jobs:
     needs:
       - detect-changes
       - build-android
-    if: ${{ needs.detect-changes.outputs.run_android == 'true' }}
+    # Device Farm runs assume an IAM role over GitHub OIDC, and the upstream role only
+    # trusts margelo/react-native-vision-camera. A fork that has its own Device Farm
+    # project sets the HARNESS_AWS_ROLE_ARN and HARNESS_DEVICE_FARM_PROJECT_ARN repo
+    # variables. Without them this job is skipped; the build job still runs.
+    if: ${{ needs.detect-changes.outputs.run_android == 'true' && vars.HARNESS_AWS_ROLE_ARN != '' && vars.HARNESS_DEVICE_FARM_PROJECT_ARN != '' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -250,7 +254,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::633665345122:role/GitHubDeviceFarmRole
+          role-to-assume: ${{ vars.HARNESS_AWS_ROLE_ARN }}
           aws-region: ${{ env.HARNESS_AWS_REGION }}
 
       - name: Upload Android test package to AWS Device Farm
@@ -480,7 +484,11 @@ jobs:
     needs:
       - detect-changes
       - build-ios
-    if: ${{ needs.detect-changes.outputs.run_ios == 'true' }}
+    # Device Farm runs assume an IAM role over GitHub OIDC, and the upstream role only
+    # trusts margelo/react-native-vision-camera. A fork that has its own Device Farm
+    # project sets the HARNESS_AWS_ROLE_ARN and HARNESS_DEVICE_FARM_PROJECT_ARN repo
+    # variables. Without them this job is skipped; the build job still runs.
+    if: ${{ needs.detect-changes.outputs.run_ios == 'true' && vars.HARNESS_AWS_ROLE_ARN != '' && vars.HARNESS_DEVICE_FARM_PROJECT_ARN != '' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -539,7 +547,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::633665345122:role/GitHubDeviceFarmRole
+          role-to-assume: ${{ vars.HARNESS_AWS_ROLE_ARN }}
           aws-region: ${{ env.HARNESS_AWS_REGION }}
 
       - name: Upload IPA to AWS Device Farm
