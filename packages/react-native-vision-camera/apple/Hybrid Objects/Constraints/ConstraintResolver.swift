@@ -56,7 +56,8 @@ enum ConstraintResolver {
       case is any NativePreviewViewOutput:
         return nil
       default:
-        throw RuntimeError("Connection output \"\(output)\" is not of type `NativeCameraOutput` or `NativePreviewViewOutput`!"
+        throw RuntimeError(
+          "Connection output \"\(output)\" is not of type `NativeCameraOutput` or `NativePreviewViewOutput`!"
         )
       }
     }
@@ -177,7 +178,8 @@ enum ConstraintResolver {
     if needsDepth {
       formats = formats.filter { !$0.supportedDepthDataFormats.isEmpty }
       guard !formats.isEmpty else {
-        throw RuntimeError("The given `device` does not have any `formats` that have `supportedDepthDataFormats`. Does this device support depth?"
+        throw RuntimeError(
+          "The given `device` does not have any `formats` that have `supportedDepthDataFormats`. Does this device support depth?"
         )
       }
     }
@@ -186,7 +188,8 @@ enum ConstraintResolver {
     if isMultiCam {
       formats = formats.filter { $0.isMultiCamSupported }
       guard !formats.isEmpty else {
-        throw RuntimeError("The given `device` does not have any `formats` that support multi-cam sessions! Does this `device` support multi-cam?"
+        throw RuntimeError(
+          "The given `device` does not have any `formats` that support multi-cam sessions! Does this `device` support multi-cam?"
         )
       }
     }

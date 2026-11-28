@@ -6,10 +6,10 @@
 //
 
 import AVFoundation
-import UIKit
 import Foundation
 import NitroImage
 import NitroModules
+import UIKit
 
 // Implementation of HybridImageSpec using NitroImage's default UIImage impl (`NativeImage`)
 internal final class HybridUIImage: HybridImageSpec, NativeImage {

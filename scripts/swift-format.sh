@@ -4,6 +4,7 @@ set -e
 
 SWIFT_DIRS=(
   "packages/**/ios"
+  "packages/**/apple"
 )
 
 if which swift >/dev/null; then

@@ -21,9 +21,10 @@ final class ListenerRegistry<Listener>: @unchecked Sendable {
     lock.lock()
     listeners[id] = listener
     lock.unlock()
-    return ListenerSubscription(remove: .native { [weak self] in
-      self?.remove(id)
-    })
+    return ListenerSubscription(
+      remove: .native { [weak self] in
+        self?.remove(id)
+      })
   }
 
   func snapshot() -> [Listener] {

@@ -70,7 +70,8 @@ enum MetalResizerShaderLibrary {
     do {
       return try library.makeFunction(name: functionName, constantValues: constants)
     } catch {
-      throw RuntimeError("Failed to specialize Metal function `\(functionName)` from the precompiled library. "
+      throw RuntimeError(
+        "Failed to specialize Metal function `\(functionName)` from the precompiled library. "
           + "Ensure `ResizerKernels.metal` is included in the `\(shaderBundleName)` resource bundle "
           + "and that all required function constants are provided: \(error.localizedDescription)")
     }

@@ -5,10 +5,10 @@
 ///
 
 import AVFoundation
-import UIKit
 import CoreImage
 import Foundation
 import NitroModules
+import UIKit
 
 extension CIImage {
   private static let context = CIContext(options: [.useSoftwareRenderer: false])

@@ -5,9 +5,9 @@
 ///
 
 import AVFoundation
-import UIKit
 import Foundation
 import NitroModules
+import UIKit
 
 // `@unchecked Sendable`: V1 native callbacks are `@Sendable`; the preview layer connection is only touched from the orientation callback (main thread) and session configuration.
 final class HybridCameraPreviewOutput: HybridCameraPreviewOutputSpec, NativePreviewViewOutput, @unchecked Sendable {
@@ -53,12 +53,13 @@ final class HybridCameraPreviewOutput: HybridCameraPreviewOutputSpec, NativePrev
     self.previewLayer.videoGravity = .resizeAspectFill
     self.orientationManager = try HybridInterfaceOrientationManager()
     try super.init()
-    try self.orientationManager.startOrientationUpdates(onChanged: .native { [weak self] orientation in
-      guard let self else { return }
-      if let connection = self.previewLayer.connection {
-        try? connection.setOrientation(orientation)
-      }
-    })
+    try self.orientationManager.startOrientationUpdates(
+      onChanged: .native { [weak self] orientation in
+        guard let self else { return }
+        if let connection = self.previewLayer.connection {
+          try? connection.setOrientation(orientation)
+        }
+      })
   }
 
   deinit {

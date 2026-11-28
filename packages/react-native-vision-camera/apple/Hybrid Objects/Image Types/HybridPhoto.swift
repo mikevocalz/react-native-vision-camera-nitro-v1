@@ -6,10 +6,10 @@
 //
 
 import AVFoundation
-import UIKit
 import Foundation
 import NitroImage
 import NitroModules
+import UIKit
 
 // `@unchecked Sendable`: V1 `.parallel` closures are `@Sendable`; every stored property is an immutable `let`.
 final class HybridPhoto: HybridPhotoSpec, NativePhoto, @unchecked Sendable {
@@ -87,7 +87,8 @@ final class HybridPhoto: HybridPhotoSpec, NativePhoto, @unchecked Sendable {
   }
   func getPixelBuffer() throws -> ArrayBuffer {
     guard let pixelBuffer = photo.pixelBuffer else {
-      throw RuntimeError("This Photo does not contain a pixel buffer! "
+      throw RuntimeError(
+        "This Photo does not contain a pixel buffer! "
           + "Check `photo.hasPixelBuffer` before calling `photo.getPixelBuffer()`")
     }
     return try ArrayBuffer.fromPixelBuffer(pixelBuffer)

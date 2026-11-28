@@ -67,9 +67,10 @@ final class HybridCameraDeviceFactory: HybridCameraDeviceFactorySpec {
 
     // 2. Return a remove function that removes the listener via KVO
     // NSKeyValueObservation.invalidate() is thread-safe.
-    return ListenerSubscription(remove: .native {
-      observation.invalidate()
-    })
+    return ListenerSubscription(
+      remove: .native {
+        observation.invalidate()
+      })
   }
 
   func getCameraForId(id: String) throws -> (any HybridCameraDeviceSpec)? {
