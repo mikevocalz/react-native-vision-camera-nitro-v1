@@ -54,6 +54,7 @@ public:
   /**
    * Reports whether a live GPU frame is still holding the reusable output buffer.
    */
+  [[nodiscard]] bool canImport(AHardwareBuffer* hardwareBuffer) const noexcept;
   [[nodiscard]] bool hasActiveOutputView() const noexcept;
   /**
    * Reports how much native memory is pinned by the persistent Vulkan output allocation.

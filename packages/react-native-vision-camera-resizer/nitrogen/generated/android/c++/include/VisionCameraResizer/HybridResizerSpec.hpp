@@ -50,6 +50,7 @@ namespace margelo::nitro::camera::resizer {
     public:
       // Methods
       virtual HybridGPUFrameSpecCxx resize(const margelo::nitro::camera::resizer::adapters::VisionCamera::HybridFrameSpecCxx& frame) = 0;
+      virtual bool canResize(const margelo::nitro::camera::resizer::adapters::VisionCamera::HybridFrameSpecCxx& frame) = 0;
 
     protected:
       // Hybrid Setup
