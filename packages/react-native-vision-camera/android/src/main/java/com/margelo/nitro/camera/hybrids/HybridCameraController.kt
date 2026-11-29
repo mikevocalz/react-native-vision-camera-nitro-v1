@@ -36,6 +36,8 @@ import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.resolve
 import com.margelo.nitro.core.resolved
+import java.util.concurrent.CancellationException
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 
 class HybridCameraController(
@@ -304,7 +306,20 @@ class HybridCameraController(
             override fun onAnimationEnd(animator: Animator) {
               val isCanceled = !isRunning && isStarted && animatedFraction != 1f
               if (!isCanceled) {
-                promise.resolve()
+                // Resolve once CameraX has applied the final zoom ratio. With
+                // animations disabled (as on the CI emulator) the animator ends at
+                // once, and `zoom` still reads the old ratio until CameraX applies it.
+                val finalZoom = camera.cameraControl.setZoomRatio(to)
+                finalZoom.addListener({
+                  try {
+                    finalZoom.get()
+                    promise.resolve()
+                  } catch (error: ExecutionException) {
+                    promise.reject(error.cause ?: error)
+                  } catch (error: CancellationException) {
+                    promise.reject(error)
+                  }
+                }, Runnable::run)
               }
             }
 
