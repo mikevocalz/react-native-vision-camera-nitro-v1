@@ -6,13 +6,13 @@
 
 #pragma once
 
-#include <VisionCameraResizer/ResizerOptions.hpp>
 #include "utils/OutputBufferLayout.hpp"
 #include "vulkan/VulkanBufferView.hpp"
 #include "vulkan/VulkanDynamicDispatch.hpp"
 #include "vulkan/VulkanHardwareBufferInterop.hpp"
 #include "vulkan/VulkanPhysicalDeviceSelector.hpp"
 #include "vulkan/VulkanReusableBuffer.hpp"
+#include <VisionCameraResizer/ResizerOptions.hpp>
 
 #include <android/hardware_buffer.h>
 #include <array>
@@ -54,6 +54,7 @@ public:
   /**
    * Reports whether a live GPU frame is still holding the reusable output buffer.
    */
+  [[nodiscard]] bool canImport(AHardwareBuffer* hardwareBuffer) const noexcept;
   [[nodiscard]] bool hasActiveOutputView() const noexcept;
   /**
    * Reports how much native memory is pinned by the persistent Vulkan output allocation.

@@ -43,6 +43,16 @@ final class HybridResizer: HybridResizerSpec {
     return try HybridGPUFrame(outputBufferView: outputBufferView)
   }
 
+  func canResize(frame: any HybridFrameSpec) throws -> Bool {
+    guard pipeline != nil,
+      let nativeFrame = frame as? any NativeFrame,
+      let sampleBuffer = nativeFrame.sampleBuffer
+    else {
+      return false
+    }
+    return CMSampleBufferGetImageBuffer(sampleBuffer) != nil
+  }
+
   private func sampleBuffer(from frame: any HybridFrameSpec) throws -> CMSampleBuffer {
     guard let nativeFrame = frame as? any NativeFrame else {
       throw RuntimeError("The given Frame is not of type `NativeFrame`!")

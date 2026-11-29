@@ -22,6 +22,7 @@
     "shaders/**/*.metal",
     "nitro.json",
     "*.podspec",
+    "nitro_v1_cocoapods.rb",
     "Package.swift",
     "README.md"
   ],
@@ -78,9 +79,9 @@
       "react-native-vision-camera"
     ]
   },
-  "gitHead": "2856de2999bd7f08f5c179a70cc1840767173c65",
+  "gitHead": "bdd57f5840da581ec52c461a200f7330fee39481",
   "nitroV1": {
-    "sourceCommit": "2856de2999bd7f08f5c179a70cc1840767173c65",
+    "sourceCommit": "bdd57f5840da581ec52c461a200f7330fee39481",
     "nitroVersion": "1.0.0-alpha.nightly.138.g43e09c161101"
   }
 }

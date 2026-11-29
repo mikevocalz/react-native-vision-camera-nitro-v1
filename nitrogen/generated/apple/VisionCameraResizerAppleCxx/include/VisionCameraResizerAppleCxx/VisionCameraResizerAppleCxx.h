@@ -71,6 +71,7 @@ namespace margelo::nitro::camera::resizer::swift_bridge {
   std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_ create_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(const std::shared_ptr<HybridObject>& value);
   using Result_void_ = Result<void*, margelo::nitro::camera::resizer::swift_bridge::ResultTag>;
+  using Result_bool = Result<bool, margelo::nitro::camera::resizer::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__camera__resizer__HybridResizerFactorySpec_ = std::shared_ptr<margelo::nitro::camera::resizer::HybridResizerFactorySpecSwift>;
   using std__weak_ptr_margelo__nitro__camera__resizer__HybridResizerFactorySpec_ = std::weak_ptr<margelo::nitro::camera::resizer::HybridResizerFactorySpecSwift>;
   inline std__weak_ptr_margelo__nitro__camera__resizer__HybridResizerFactorySpec_ weakify_std__shared_ptr_margelo__nitro__camera__resizer__HybridResizerFactorySpec_(const std__shared_ptr_margelo__nitro__camera__resizer__HybridResizerFactorySpec_& value) {
@@ -84,6 +85,5 @@ namespace margelo::nitro::camera::resizer::swift_bridge {
   void listenRejected_Promise___VisionCameraResizer__HybridResizerSpec_cxx(const Promise___VisionCameraResizer__HybridResizerSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___VisionCameraResizer__HybridResizerSpec_cxx(const Promise___VisionCameraResizer__HybridResizerSpec_cxx& promise, const void* NON_NULL value);
   void listen_Promise___VisionCameraResizer__HybridResizerSpec_cxx(const Promise___VisionCameraResizer__HybridResizerSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
-  using Result_bool = Result<bool, margelo::nitro::camera::resizer::swift_bridge::ResultTag>;
   using Result_void = Result<void, margelo::nitro::camera::resizer::swift_bridge::ResultTag>;
 } // namespace margelo::nitro::camera::resizer::swift_bridge

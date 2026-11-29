@@ -58,6 +58,14 @@ HybridGPUFrameSpecCxx HybridResizer::resize(const adapters::VisionCamera::Hybrid
   return HybridGPUFrameSpecCxx::fromNative(std::make_shared<HybridGPUFrame>(std::move(outputBufferView)));
 }
 
+bool HybridResizer::canResize(const adapters::VisionCamera::HybridFrameSpecCxx& frame) {
+  if (_pipeline == nullptr) {
+    return false;
+  }
+  ScopedNativeBuffer nativeBuffer(frame.getNativeBuffer());
+  return _pipeline->canImport(nativeBuffer.getHardwareBuffer());
+}
+
 void HybridResizer::dispose() {
   if (_pipeline == nullptr) {
     return;

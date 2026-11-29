@@ -28,9 +28,18 @@ namespace margelo::nitro::camera::resizer {
     return ::VisionCameraResizer::HybridGPUFrameSpec_cxx::fromUnsafe(__result.value());
   }
 
+  bool HybridResizerSpecSwift::canResize(const ::VisionCamera::HybridFrameSpec_cxx& frame) {
+    auto __result = _swiftPart.canResize(frame);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridResizerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("resize", &HybridResizerSpecSwift::resize);
+      clazz.registerHybridMethod("canResize", &HybridResizerSpecSwift::canResize);
     });
     return hybridClass;
   }
