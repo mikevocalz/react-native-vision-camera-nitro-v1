@@ -337,6 +337,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The packages resolve to tsc output in lib/, which is not committed.
+      # A Debug build for iphoneos bundles the JS, so lib/ must exist.
+      - name: Build JS packages
+        run: bun run build
+
       - name: Install Ccache
         uses: hendrikmuhs/ccache-action@v1.2.23
         with:

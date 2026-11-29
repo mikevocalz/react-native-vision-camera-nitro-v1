@@ -22,6 +22,10 @@ jobs:
       - name: Install npm dependencies (bun)
         run: bun install
 
+      # The packages resolve to tsc output in lib/, which is not committed.
+      - name: Build JS packages
+        run: bun run build
+
       - name: Setup Ruby (bundle)
         uses: ruby/setup-ruby@v1
         with:
