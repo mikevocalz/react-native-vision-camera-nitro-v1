@@ -1051,12 +1051,12 @@ describe('VisionCamera - Photo', () => {
     // once the photo output is bound to a device that can produce depth data.
     // The default back wide-angle on most phones does not — depth-capable
     // devices are typically TrueDepth (front) or LiDAR/Dual virtual cameras.
-    // Pick whichever device on the system happens to support depth.
-    const depthDevice = factory.cameraDevices.find(
-      (d) =>
-        d.type === 'true-depth' ||
-        d.type === 'lidar-depth' ||
-        d.type === 'dual',
+    // Pick a device that reports depth capture in `mediaTypes`. The device type
+    // alone is not enough: Android reports 'dual' for any logical camera with
+    // two physical cameras, depth-capable or not (the CI emulator has one), and
+    // only a DEPTH16 or DEPTH_POINT_CLOUD output format adds 'depth'.
+    const depthDevice = factory.cameraDevices.find((d) =>
+      d.mediaTypes.includes('depth'),
     )
     if (depthDevice == null) {
       return context.skip(
