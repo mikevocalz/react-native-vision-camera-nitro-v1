@@ -26,6 +26,7 @@ import com.margelo.nitro.camera.WhiteBalanceGains
 import com.margelo.nitro.camera.WhiteBalanceMode
 import com.margelo.nitro.camera.WhiteBalanceTemperatureAndTint
 import com.margelo.nitro.camera.extensions.await
+import com.margelo.nitro.camera.extensions.awaitOpen
 import com.margelo.nitro.camera.extensions.converters.fromTorchState
 import com.margelo.nitro.camera.extensions.converters.toMeteringMode
 import com.margelo.nitro.camera.hybrids.inputs.HybridCameraDevice
@@ -131,6 +132,20 @@ class HybridCameraController(
     }
   }
 
+  /**
+   * Applies the `zoom` and `exposure` a Camera was configured with. Both wait
+   * until the session has started, since CameraX rejects them while the camera
+   * is closed. A rejected request is passed to [onError].
+   */
+  fun applyInitialConfig(
+    initialZoom: Double?,
+    initialExposureBias: Double?,
+    onError: (Throwable) -> Unit,
+  ) {
+    if (initialZoom != null) setZoom(initialZoom).catch(onError)
+    if (initialExposureBias != null) setExposureBias(initialExposureBias).catch(onError)
+  }
+
   override fun setZoom(zoom: Double): Promise<Unit> {
     return Promise.async {
       val zoomState = camera.cameraInfo.zoomState.value
@@ -143,6 +158,7 @@ class HybridCameraController(
           )
         }
       }
+      camera.awaitOpen()
       camera.cameraControl
         .setZoomRatio(zoom)
         .await()
@@ -192,7 +208,6 @@ class HybridCameraController(
     }
   }
 
-
   /**
    * Get a list of all [MeteringMode]s that are supported on this device.
    */
@@ -226,6 +241,7 @@ class HybridCameraController(
 
   override fun setExposureBias(exposure: Double): Promise<Unit> {
     return Promise.async {
+      camera.awaitOpen()
       camera.cameraControl
         .setExposureCompensationIndex(exposure.toInt())
         .await()
@@ -234,6 +250,7 @@ class HybridCameraController(
 
   override fun setTorchMode(mode: TorchMode): Promise<Unit> {
     return Promise.async {
+      camera.awaitOpen()
       when (mode) {
         TorchMode.OFF -> {
           camera.cameraControl

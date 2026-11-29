@@ -2,8 +2,6 @@ package com.margelo.nitro.camera.hybrids
 
 import android.annotation.SuppressLint
 import android.util.Log
-import androidx.annotation.UiThread
-import androidx.camera.core.Camera
 import androidx.camera.core.ConcurrentCamera
 import androidx.camera.core.UseCaseGroup
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -93,8 +91,8 @@ class HybridCameraSession(
           // Notify outputs that their use-cases are now attached to the Camera
           config.preparedUseCases.forEach { it.notifyAttached() }
           activeSession = ActiveCameraSessionSingle(camera, this)
-          applyInitialConfig(camera, connection.initialZoom, connection.initialExposureBias)
           val controller = HybridCameraController(camera)
+          controller.applyInitialConfig(connection.initialZoom, connection.initialExposureBias, ::onError)
           return@async arrayOf(controller)
         }
         else -> {
@@ -127,11 +125,12 @@ class HybridCameraSession(
           // Notify all outputs that their use-cases are now attached to the Camera
           allPreparedUseCases.forEach { it.notifyAttached() }
           activeSession = ActiveCameraSessionMulti(concurrentCamera, this)
-          concurrentCamera.cameras.forEachIndexed { i, camera ->
+          val controllers = concurrentCamera.cameras.mapToArray { HybridCameraController(it) }
+          controllers.forEachIndexed { i, controller ->
             val connection = connections[i]
-            applyInitialConfig(camera, connection.initialZoom, connection.initialExposureBias)
+            controller.applyInitialConfig(connection.initialZoom, connection.initialExposureBias, ::onError)
           }
-          return@async concurrentCamera.cameras.mapToArray { HybridCameraController(it) }
+          return@async controllers
         }
       }
     }
@@ -158,20 +157,6 @@ class HybridCameraSession(
       cameraProvider.unbindAll()
     }
     DirectByteBufferPool.Shared.clear()
-  }
-
-  @UiThread
-  private fun applyInitialConfig(
-    camera: Camera,
-    initialZoom: Double?,
-    initialExposureBias: Double?,
-  ) {
-    if (initialZoom != null) {
-      camera.cameraControl.setZoomRatio(initialZoom.toFloat())
-    }
-    if (initialExposureBias != null) {
-      camera.cameraControl.setExposureCompensationIndex(initialExposureBias.toInt())
-    }
   }
 
   // pragma MARK: Lifecycle Changed Callbacks
