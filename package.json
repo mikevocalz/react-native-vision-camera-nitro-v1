@@ -12,7 +12,7 @@
     "apps/simple-camera"
   ],
   "scripts": {
-    "bootstrap": "bun i && bun specs && bun run build && bun example spm",
+    "bootstrap": "bun i && bun specs && bun run build && bun example pods",
     "specs": "bun camera specs && bun resizer specs && bun worklets specs",
     "build": "bun camera build && bun resizer build && bun worklets build",
     "example": "bun --cwd apps/simple-camera",
@@ -124,5 +124,8 @@
   "version": "5.2.5-nitro-v1.1",
   "overrides": {
     "react-native-nitro-image": "git+ssh://git@github.com/mikevocalz/react-native-nitro-image-nitro-v1.git#release/react-native-nitro-image"
+  },
+  "patchedDependencies": {
+    "react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101": "patches/react-native-nitro-modules@1.0.0-alpha.nightly.138.g43e09c161101.patch"
   }
 }
