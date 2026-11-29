@@ -98,7 +98,7 @@ class HybridCameraDevice(
     get() = cameraInfo.position
 
   override val physicalDevices: Array<HybridCameraDeviceSpec> by lazy {
-    cameraInfo.physicalCameraInfos.mapToArray { HybridPhysicalCameraDevice(it) }
+    cameraInfo.physicalCameraInfos.mapToArray { HybridPhysicalCameraDevice(it, cameraInfo) }
   }
 
   override val isVirtualDevice: Boolean
