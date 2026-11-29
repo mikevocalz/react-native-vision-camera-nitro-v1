@@ -2,6 +2,7 @@ package com.margelo.nitro.camera.hybrids
 
 import android.animation.Animator
 import android.animation.ValueAnimator
+import android.os.SystemClock
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraState
 import androidx.camera.core.FocusMeteringAction
@@ -29,6 +30,7 @@ import com.margelo.nitro.camera.extensions.converters.fromTorchState
 import com.margelo.nitro.camera.extensions.converters.toMeteringMode
 import com.margelo.nitro.camera.hybrids.inputs.HybridCameraDevice
 import com.margelo.nitro.camera.hybrids.metering.HybridMeteringPoint
+import com.margelo.nitro.camera.utils.MeteringLock
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.resolve
@@ -42,6 +44,10 @@ class HybridCameraController(
   private val cameraState: CameraState?
     get() = camera.cameraInfo.cameraState.value
   private var zoomAnimator: ValueAnimator? = null
+
+  // Written once per focusTo/resetFocus, read by the mode getters on the JS thread.
+  @Volatile
+  private var meteringLock = MeteringLock.NONE
 
   override val isConnected: Boolean
     get() = cameraState?.type == CameraState.Type.OPEN
@@ -90,13 +96,18 @@ class HybridCameraController(
   override val isSmoothAutoFocusEnabled: Boolean
     get() = false
 
-  // TODO: CameraX only supports continuous AE/AF/AWB
+  // CameraX runs AF/AE/AWB continuously unless a FocusMeteringAction locks them.
   override val focusMode: FocusMode
-    get() = FocusMode.CONTINUOUS_AUTO_FOCUS
+    get() = if (meteringLock.isLocked(MeteringMode.AF)) FocusMode.LOCKED else FocusMode.CONTINUOUS_AUTO_FOCUS
   override val exposureMode: ExposureMode
-    get() = ExposureMode.CONTINUOUS_AUTO_EXPOSURE
+    get() = if (meteringLock.isLocked(MeteringMode.AE)) ExposureMode.LOCKED else ExposureMode.CONTINUOUS_AUTO_EXPOSURE
   override val whiteBalanceMode: WhiteBalanceMode
-    get() = WhiteBalanceMode.CONTINUOUS_AUTO_WHITE_BALANCE
+    get() =
+      if (meteringLock.isLocked(MeteringMode.AWB)) {
+        WhiteBalanceMode.LOCKED
+      } else {
+        WhiteBalanceMode.CONTINUOUS_AUTO_WHITE_BALANCE
+      }
 
   override fun configure(config: CameraControllerConfiguration): Promise<Unit> {
     return Promise.async {
@@ -165,11 +176,22 @@ class HybridCameraController(
             { duration -> action.setAutoCancelDuration(duration.toLong(), TimeUnit.SECONDS) },
           )
         }
+      // A new action replaces the previous one, including its lock.
+      meteringLock = MeteringLock.NONE
       camera.cameraControl
         .startFocusAndMetering(focusAction.build())
         .await()
+      if (adaptiveness == SceneAdaptiveness.LOCKED) {
+        val expiresAt =
+          autoResetAfter.match(
+            { _ -> null },
+            { duration -> SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(duration.toLong()) },
+          )
+        meteringLock = MeteringLock(meteringModes.toSet(), expiresAt)
+      }
     }
   }
+
 
   /**
    * Get a list of all [MeteringMode]s that are supported on this device.
@@ -185,6 +207,7 @@ class HybridCameraController(
 
   override fun resetFocus(): Promise<Unit> {
     return Promise.async {
+      meteringLock = MeteringLock.NONE
       camera.cameraControl
         .cancelFocusAndMetering()
         .await()
