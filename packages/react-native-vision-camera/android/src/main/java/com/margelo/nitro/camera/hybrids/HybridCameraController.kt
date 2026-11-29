@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.ValueAnimator
 import android.os.SystemClock
 import androidx.camera.core.Camera
+import androidx.camera.core.CameraControl
 import androidx.camera.core.CameraState
 import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.LowLightBoostState
@@ -26,6 +27,7 @@ import com.margelo.nitro.camera.WhiteBalanceGains
 import com.margelo.nitro.camera.WhiteBalanceMode
 import com.margelo.nitro.camera.WhiteBalanceTemperatureAndTint
 import com.margelo.nitro.camera.extensions.await
+import com.margelo.nitro.camera.extensions.awaitControlRequest
 import com.margelo.nitro.camera.extensions.awaitOpen
 import com.margelo.nitro.camera.extensions.converters.fromTorchState
 import com.margelo.nitro.camera.extensions.converters.toMeteringMode
@@ -163,7 +165,7 @@ class HybridCameraController(
       camera.awaitOpen()
       camera.cameraControl
         .setZoomRatio(zoom)
-        .await()
+        .awaitControlRequest()
     }
   }
 
@@ -246,7 +248,7 @@ class HybridCameraController(
       camera.awaitOpen()
       camera.cameraControl
         .setExposureCompensationIndex(exposure.toInt())
-        .await()
+        .awaitControlRequest()
     }
   }
 
@@ -257,12 +259,12 @@ class HybridCameraController(
         TorchMode.OFF -> {
           camera.cameraControl
             .enableTorch(false)
-            .await()
+            .awaitControlRequest()
         }
         TorchMode.ON -> {
           camera.cameraControl
             .enableTorch(true)
-            .await()
+            .awaitControlRequest()
         }
       }
     }
@@ -315,7 +317,13 @@ class HybridCameraController(
                     finalZoom.get()
                     promise.resolve()
                   } catch (error: ExecutionException) {
-                    promise.reject(error.cause ?: error)
+                    val cause = error.cause ?: error
+                    if (cause is CameraControl.OperationCanceledException) {
+                      // A newer zoom request replaced this one, or the camera stopped.
+                      promise.resolve()
+                    } else {
+                      promise.reject(cause)
+                    }
                   } catch (error: CancellationException) {
                     promise.reject(error)
                   }
