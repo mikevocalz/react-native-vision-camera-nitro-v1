@@ -15,9 +15,8 @@
 namespace margelo::nitro::camera::worklets {
 
 const std::shared_ptr<const HybridClass>& HybridWorkletQueueFactory::Class::get() {
-  static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-    clazz.registerRawHybridMethod("installDispatcher", 1, &HybridWorkletQueueFactory::installDispatcher);
-  });
+  static const auto hybridClass = HybridClass::create<Class>(
+      [](HybridClass& clazz) { clazz.registerRawHybridMethod("installDispatcher", 1, &HybridWorkletQueueFactory::installDispatcher); });
   return hybridClass;
 }
 
