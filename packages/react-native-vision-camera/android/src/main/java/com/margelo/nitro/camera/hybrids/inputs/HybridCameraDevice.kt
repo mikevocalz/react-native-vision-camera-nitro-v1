@@ -35,8 +35,8 @@ import com.margelo.nitro.camera.extensions.getDefaultSimulatedAperture
 import com.margelo.nitro.camera.extensions.getDepthSizes
 import com.margelo.nitro.camera.extensions.getPhotoSizes
 import com.margelo.nitro.camera.extensions.getPixelFormats
+import com.margelo.nitro.camera.extensions.getRecordableSizes
 import com.margelo.nitro.camera.extensions.getStreamSizes
-import com.margelo.nitro.camera.extensions.getVideoSizes
 import com.margelo.nitro.camera.extensions.localizedName
 import com.margelo.nitro.camera.extensions.mapToArray
 import com.margelo.nitro.camera.extensions.modelID
@@ -205,7 +205,7 @@ class HybridCameraDevice(
     val sizes =
       when (outputStreamType) {
         OutputStreamType.PHOTO -> cameraCharacteristics.getPhotoSizes()
-        OutputStreamType.VIDEO -> cameraCharacteristics.getVideoSizes()
+        OutputStreamType.VIDEO -> videoCapabilities.getRecordableSizes()
         OutputStreamType.STREAM -> cameraCharacteristics.getStreamSizes()
         OutputStreamType.DEPTH_PHOTO, OutputStreamType.DEPTH_STREAM -> cameraCharacteristics.getDepthSizes()
       }
