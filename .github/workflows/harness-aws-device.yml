@@ -63,7 +63,8 @@ env:
   USE_CCACHE: 1
   HARNESS_AWS_REGION: us-west-2
   HARNESS_DEVICE_FARM_PROJECT_ARN: ${{ vars.HARNESS_DEVICE_FARM_PROJECT_ARN }}
-  HARNESS_XCODE_VERSION: "26.2"
+  # Nitro V1 needs Swift 6.4 (Xcode 27); Xcode 26.x fails compiling NitroModules.
+  HARNESS_XCODE_VERSION: "27.1"
   HARNESS_PROJECT_ROOT: apps/simple-camera
   HARNESS_ANDROID_APP_BUILD_OUTPUT: apps/simple-camera/android/app/build/outputs/apk/debug/app-debug.apk
   HARNESS_IOS_APP_BUILD_OUTPUT: apps/simple-camera/ios/build/devicefarm/SimpleCamera.ipa
@@ -320,7 +321,8 @@ jobs:
 
   build-ios:
     name: Build iOS
-    runs-on: macos-latest
+    # The macOS 26 images top out at Xcode 26.x (Swift 6.3); Nitro V1 needs Xcode 27.
+    runs-on: xcode-27
     timeout-minutes: 45
     needs:
       - detect-changes
