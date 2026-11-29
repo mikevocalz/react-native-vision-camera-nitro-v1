@@ -22,7 +22,8 @@ final class HybridDeviceOrientationManager: HybridOrientationManagerSpec {
   func startOrientationUpdates(onChanged: any Callback<CameraOrientation, Void>) throws {
     logger.info("Starting device orientation updates...")
     guard motionManager.isAccelerometerAvailable else {
-      throw RuntimeError("Cannot listen to device orientation changes - accelerometer is not available!"
+      throw RuntimeError(
+        "Cannot listen to device orientation changes - accelerometer is not available!"
       )
     }
     if motionManager.isAccelerometerActive {

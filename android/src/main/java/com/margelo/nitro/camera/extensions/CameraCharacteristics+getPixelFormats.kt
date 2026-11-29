@@ -11,6 +11,9 @@ fun CameraCharacteristics.getPixelFormats(): Array<PixelFormat> {
       ?: return emptyArray()
   return streams.outputFormats
     .map { PixelFormat.fromImageFormat(it, PixelRange.UNKNOWN) }
+    // Output formats with no PixelFormat (JPEG, HEIC, JPEG_R, DEPTH_JPEG, ...)
+    // are encoded photo containers, not pixel formats a stream can deliver.
+    .filter { it != PixelFormat.UNKNOWN }
     .distinct()
     .toTypedArray()
 }

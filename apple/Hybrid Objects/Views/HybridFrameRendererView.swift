@@ -5,9 +5,9 @@
 ///
 
 import AVFoundation
-import UIKit
 import Foundation
 import NitroModules
+import UIKit
 
 // `@unchecked Sendable`: the view and renderer layer are only touched on the main thread.
 final class HybridFrameRendererView: HybridFrameRendererViewSpec, @unchecked Sendable {

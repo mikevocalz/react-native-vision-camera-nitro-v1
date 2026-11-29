@@ -9,9 +9,11 @@ import NitroModules
 
 final class HybridNativeThread: HybridNativeThreadSpec {
   let queue: DispatchQueue
+  private let queueSpecificKey = DispatchSpecificKey<Void>()
 
   init(queue: DispatchQueue) throws {
     self.queue = queue
+    self.queue.setSpecific(key: queueSpecificKey, value: ())
     try super.init()
   }
 
@@ -23,5 +25,9 @@ final class HybridNativeThread: HybridNativeThreadSpec {
     queue.async {
       task()
     }
+  }
+
+  func isOnThread() throws -> Bool {
+    return DispatchQueue.getSpecific(key: queueSpecificKey) != nil
   }
 }

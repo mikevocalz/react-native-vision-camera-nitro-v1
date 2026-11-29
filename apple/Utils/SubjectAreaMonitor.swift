@@ -57,9 +57,10 @@ enum SubjectAreaMonitor {
     entry.tokens[listenerID] = token
     entries[deviceKey] = entry
 
-    return ListenerSubscription(remove: .native {
-      removeObserver(deviceKey: deviceKey, listenerID: listenerID)
-    })
+    return ListenerSubscription(
+      remove: .native {
+        removeObserver(deviceKey: deviceKey, listenerID: listenerID)
+      })
   }
 
   private static func removeObserver(deviceKey: String, listenerID: UUID) {

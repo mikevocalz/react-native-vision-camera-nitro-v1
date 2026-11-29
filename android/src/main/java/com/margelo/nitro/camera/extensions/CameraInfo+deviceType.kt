@@ -9,8 +9,9 @@ import com.margelo.nitro.camera.utils.ImageFormatUtils
 val CameraInfo.deviceType: DeviceType
   get() {
     if (this is PhysicalCameraInfoAdapter) {
-      // TODO: PhysicalCameraInfoAdapter throws when accessing `intrinsicZoomRatio`,
-      //       so we need another way to figure out what kind of Camera this is...
+      // PhysicalCameraInfoAdapter throws when accessing `intrinsicZoomRatio`.
+      // HybridPhysicalCameraDevice classifies physical cameras with
+      // DeviceType.fromPhysicalCamera(...) instead.
       return DeviceType.UNKNOWN
     }
 

@@ -8,6 +8,8 @@
 #include <VisionCamera/private/JHybridNativeThreadSpec.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <VisionCamera/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 
@@ -21,6 +23,7 @@ namespace margelo::nitro::camera {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("id", &JHybridNativeThreadSpec::getId);
       clazz.registerHybridMethod("runOnThread", &JHybridNativeThreadSpec::runOnThread);
+      clazz.registerHybridMethod("isOnThread", &JHybridNativeThreadSpec::isOnThread);
     });
     return hybridClass;
   }
@@ -67,6 +70,11 @@ namespace margelo::nitro::camera {
   void JHybridNativeThreadSpec::runOnThread(const jni::local_ref<JCallback<margelo::nitro::camera::JCallback_void::JavaPart>>& task) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JCallback<margelo::nitro::camera::JCallback_void::JavaPart>> /* task */)>("runOnThread");
     __method(_javaPart, task);
+  }
+  jboolean JHybridNativeThreadSpec::isOnThread() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("isOnThread");
+    auto __result = __method(_javaPart);
+    return __result;
   }
 
 } // namespace margelo::nitro::camera

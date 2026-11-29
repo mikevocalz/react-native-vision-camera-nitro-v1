@@ -6,8 +6,8 @@
 //
 
 import AVFoundation
-import UIKit
 import Foundation
+import UIKit
 
 /// A view that auto-resizes its sublayers each time
 final class AutoLayerResizingView: UIView {

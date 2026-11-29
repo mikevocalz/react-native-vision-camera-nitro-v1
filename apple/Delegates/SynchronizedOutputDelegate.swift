@@ -72,7 +72,8 @@ final class SynchronizedOutputDelegate: NSObject, AVCaptureDataOutputSynchronize
         return specific
       }
     }
-    throw RuntimeError("AVCaptureDataOutputSynchronizer does not contain an output of type \(String(describing: T.self))!"
+    throw RuntimeError(
+      "AVCaptureDataOutputSynchronizer does not contain an output of type \(String(describing: T.self))!"
     )
   }
   private func getConnection<T: AVCaptureOutput>(from output: T, ofType type: AVMediaType) throws

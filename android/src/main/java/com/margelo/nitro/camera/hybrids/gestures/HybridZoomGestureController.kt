@@ -32,6 +32,7 @@ class HybridZoomGestureController :
     get() = NitroModules.applicationContext ?: throw Error("Context not available!")
   private var initialZoomFactor = 1f
   private var isPinching = false
+
   // Added/removed on the JS thread, emitted on the main thread.
   private val onZoomChangedListeners = CopyOnWriteArraySet<Callback<(zoom: Double) -> Unit>>()
   private val camera: Camera?

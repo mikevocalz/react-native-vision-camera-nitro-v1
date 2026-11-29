@@ -36,6 +36,10 @@ abstract class HybridNativeThreadSpec: HybridObject() {
   @Keep
   abstract fun runOnThread(task: Callback<() -> Unit>): Unit
 
+  @DoNotStrip
+  @Keep
+  abstract fun isOnThread(): Boolean
+
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
     return "[HybridObject NativeThread]"

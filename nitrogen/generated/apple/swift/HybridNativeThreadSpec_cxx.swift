@@ -139,4 +139,13 @@ public final class HybridNativeThreadSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  public final func isOnThread() -> bridge.Result_bool {
+    do {
+      let value = try __implementation.isOnThread()
+      return bridge.Result_bool.withValue(value)
+    } catch {
+      return bridge.Result_bool.withError(error.toCpp())
+    }
+  }
 }

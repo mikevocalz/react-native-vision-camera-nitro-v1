@@ -29,6 +29,7 @@ class HybridTapToFocusGestureController :
   override var controller: HybridCameraControllerSpec? = null
 
   private var previewView: PreviewView? = null
+
   // Added/removed on the JS thread, emitted on the main thread.
   private val onTapListeners = CopyOnWriteArraySet<Callback<(point: HybridMeteringPointSpec) -> Unit>>()
   private val onFocusCompletedListeners = CopyOnWriteArraySet<Callback<(point: HybridMeteringPointSpec) -> Unit>>()
@@ -122,9 +123,7 @@ class HybridTapToFocusGestureController :
     )
   }
 
-  override fun addOnFocusCompletedListener(
-    onFocusCompleted: Callback<(point: HybridMeteringPointSpec) -> Unit>,
-  ): ListenerSubscription {
+  override fun addOnFocusCompletedListener(onFocusCompleted: Callback<(point: HybridMeteringPointSpec) -> Unit>): ListenerSubscription {
     onFocusCompletedListeners.add(onFocusCompleted)
     return ListenerSubscription(
       Callback.Arity0<Unit> {

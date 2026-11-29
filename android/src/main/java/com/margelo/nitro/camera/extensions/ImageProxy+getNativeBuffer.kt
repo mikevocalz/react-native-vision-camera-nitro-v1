@@ -1,11 +1,10 @@
 package com.margelo.nitro.camera.extensions
 
-import com.margelo.nitro.core.Callback
-
 import android.os.Build
 import androidx.camera.core.ImageProxy
 import com.margelo.nitro.camera.NativeBuffer
 import com.margelo.nitro.camera.utils.NativeBufferHelper
+import com.margelo.nitro.core.Callback
 
 val ImageProxy.hasNativeBuffer: Boolean
   get() {
@@ -28,13 +27,14 @@ fun ImageProxy.getNativeBuffer(): NativeBuffer {
   return hardwareBuffer.use { hardwareBuffer ->
     val pointer = NativeBufferHelper.getHardwareBufferPointer(hardwareBuffer)
     var wasReleased = false
-    val release = Callback.Arity0<Unit> {
-      if (wasReleased) {
-        throw Error("Tried to release NativeBuffer twice!")
+    val release =
+      Callback.Arity0<Unit> {
+        if (wasReleased) {
+          throw Error("Tried to release NativeBuffer twice!")
+        }
+        NativeBufferHelper.releaseHardwareBufferPointer(pointer)
+        wasReleased = true
       }
-      NativeBufferHelper.releaseHardwareBufferPointer(pointer)
-      wasReleased = true
-    }
     NativeBuffer(pointer.toULong(), release)
   }
 }

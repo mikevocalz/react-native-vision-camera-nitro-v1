@@ -5,10 +5,10 @@
 ///
 
 import AVFoundation
-import UIKit
 import Foundation
 import NitroImage
 import NitroModules
+import UIKit
 
 final class HybridCameraPhotoOutput: HybridCameraPhotoOutputSpec, NativeCameraOutput {
   private let options: PhotoOutputOptions

@@ -1,10 +1,10 @@
 package com.margelo.nitro.camera.hybrids
 
-import com.margelo.nitro.core.Callback
-
 import android.animation.Animator
 import android.animation.ValueAnimator
+import android.os.SystemClock
 import androidx.camera.core.Camera
+import androidx.camera.core.CameraControl
 import androidx.camera.core.CameraState
 import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.LowLightBoostState
@@ -27,13 +27,19 @@ import com.margelo.nitro.camera.WhiteBalanceGains
 import com.margelo.nitro.camera.WhiteBalanceMode
 import com.margelo.nitro.camera.WhiteBalanceTemperatureAndTint
 import com.margelo.nitro.camera.extensions.await
+import com.margelo.nitro.camera.extensions.awaitControlRequest
+import com.margelo.nitro.camera.extensions.awaitOpen
 import com.margelo.nitro.camera.extensions.converters.fromTorchState
 import com.margelo.nitro.camera.extensions.converters.toMeteringMode
 import com.margelo.nitro.camera.hybrids.inputs.HybridCameraDevice
 import com.margelo.nitro.camera.hybrids.metering.HybridMeteringPoint
+import com.margelo.nitro.camera.utils.MeteringLock
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.resolve
 import com.margelo.nitro.core.resolved
+import java.util.concurrent.CancellationException
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 
 class HybridCameraController(
@@ -43,6 +49,10 @@ class HybridCameraController(
   private val cameraState: CameraState?
     get() = camera.cameraInfo.cameraState.value
   private var zoomAnimator: ValueAnimator? = null
+
+  // Written once per focusTo/resetFocus, read by the mode getters on the JS thread.
+  @Volatile
+  private var meteringLock = MeteringLock.NONE
 
   override val isConnected: Boolean
     get() = cameraState?.type == CameraState.Type.OPEN
@@ -91,13 +101,18 @@ class HybridCameraController(
   override val isSmoothAutoFocusEnabled: Boolean
     get() = false
 
-  // TODO: CameraX only supports continuous AE/AF/AWB
+  // CameraX runs AF/AE/AWB continuously unless a FocusMeteringAction locks them.
   override val focusMode: FocusMode
-    get() = FocusMode.CONTINUOUS_AUTO_FOCUS
+    get() = if (meteringLock.isLocked(MeteringMode.AF)) FocusMode.LOCKED else FocusMode.CONTINUOUS_AUTO_FOCUS
   override val exposureMode: ExposureMode
-    get() = ExposureMode.CONTINUOUS_AUTO_EXPOSURE
+    get() = if (meteringLock.isLocked(MeteringMode.AE)) ExposureMode.LOCKED else ExposureMode.CONTINUOUS_AUTO_EXPOSURE
   override val whiteBalanceMode: WhiteBalanceMode
-    get() = WhiteBalanceMode.CONTINUOUS_AUTO_WHITE_BALANCE
+    get() =
+      if (meteringLock.isLocked(MeteringMode.AWB)) {
+        WhiteBalanceMode.LOCKED
+      } else {
+        WhiteBalanceMode.CONTINUOUS_AUTO_WHITE_BALANCE
+      }
 
   override fun configure(config: CameraControllerConfiguration): Promise<Unit> {
     return Promise.async {
@@ -121,6 +136,20 @@ class HybridCameraController(
     }
   }
 
+  /**
+   * Applies the `zoom` and `exposure` a Camera was configured with. Both wait
+   * until the session has started, since CameraX rejects them while the camera
+   * is closed. A rejected request is passed to [onError].
+   */
+  fun applyInitialConfig(
+    initialZoom: Double?,
+    initialExposureBias: Double?,
+    onError: (Throwable) -> Unit,
+  ) {
+    if (initialZoom != null) setZoom(initialZoom).catch(onError)
+    if (initialExposureBias != null) setExposureBias(initialExposureBias).catch(onError)
+  }
+
   override fun setZoom(zoom: Double): Promise<Unit> {
     return Promise.async {
       val zoomState = camera.cameraInfo.zoomState.value
@@ -133,9 +162,10 @@ class HybridCameraController(
           )
         }
       }
+      camera.awaitOpen()
       camera.cameraControl
         .setZoomRatio(zoom)
-        .await()
+        .awaitControlRequest()
     }
   }
 
@@ -166,9 +196,19 @@ class HybridCameraController(
             { duration -> action.setAutoCancelDuration(duration.toLong(), TimeUnit.SECONDS) },
           )
         }
+      // A new action replaces the previous one, including its lock.
+      meteringLock = MeteringLock.NONE
       camera.cameraControl
         .startFocusAndMetering(focusAction.build())
         .await()
+      if (adaptiveness == SceneAdaptiveness.LOCKED) {
+        val expiresAt =
+          autoResetAfter.match(
+            { _ -> null },
+            { duration -> SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(duration.toLong()) },
+          )
+        meteringLock = MeteringLock(meteringModes.toSet(), expiresAt)
+      }
     }
   }
 
@@ -186,6 +226,7 @@ class HybridCameraController(
 
   override fun resetFocus(): Promise<Unit> {
     return Promise.async {
+      meteringLock = MeteringLock.NONE
       camera.cameraControl
         .cancelFocusAndMetering()
         .await()
@@ -204,24 +245,26 @@ class HybridCameraController(
 
   override fun setExposureBias(exposure: Double): Promise<Unit> {
     return Promise.async {
+      camera.awaitOpen()
       camera.cameraControl
         .setExposureCompensationIndex(exposure.toInt())
-        .await()
+        .awaitControlRequest()
     }
   }
 
   override fun setTorchMode(mode: TorchMode): Promise<Unit> {
     return Promise.async {
+      camera.awaitOpen()
       when (mode) {
         TorchMode.OFF -> {
           camera.cameraControl
             .enableTorch(false)
-            .await()
+            .awaitControlRequest()
         }
         TorchMode.ON -> {
           camera.cameraControl
             .enableTorch(true)
-            .await()
+            .awaitControlRequest()
         }
       }
     }
@@ -265,7 +308,26 @@ class HybridCameraController(
             override fun onAnimationEnd(animator: Animator) {
               val isCanceled = !isRunning && isStarted && animatedFraction != 1f
               if (!isCanceled) {
-                promise.resolve()
+                // Resolve once CameraX has applied the final zoom ratio. With
+                // animations disabled (as on the CI emulator) the animator ends at
+                // once, and `zoom` still reads the old ratio until CameraX applies it.
+                val finalZoom = camera.cameraControl.setZoomRatio(to)
+                finalZoom.addListener({
+                  try {
+                    finalZoom.get()
+                    promise.resolve()
+                  } catch (error: ExecutionException) {
+                    val cause = error.cause ?: error
+                    if (cause is CameraControl.OperationCanceledException) {
+                      // A newer zoom request replaced this one, or the camera stopped.
+                      promise.resolve()
+                    } else {
+                      promise.reject(cause)
+                    }
+                  } catch (error: CancellationException) {
+                    promise.reject(error)
+                  }
+                }, Runnable::run)
               }
             }
 

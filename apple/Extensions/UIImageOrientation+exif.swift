@@ -5,10 +5,10 @@
 ///
 
 import AVFoundation
-import UIKit
 import CoreImage
 import Foundation
 import NitroModules
+import UIKit
 
 extension UIImage.Orientation {
   init(fromExif value: UInt32) throws {

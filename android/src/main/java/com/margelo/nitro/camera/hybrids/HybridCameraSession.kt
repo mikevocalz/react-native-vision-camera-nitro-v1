@@ -1,12 +1,7 @@
 package com.margelo.nitro.camera.hybrids
 
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.invoke
-
 import android.annotation.SuppressLint
 import android.util.Log
-import androidx.annotation.UiThread
-import androidx.camera.core.Camera
 import androidx.camera.core.ConcurrentCamera
 import androidx.camera.core.UseCaseGroup
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -20,7 +15,6 @@ import com.margelo.nitro.camera.HybridCameraSessionSpec
 import com.margelo.nitro.camera.InterruptionReason
 import com.margelo.nitro.camera.ListenerSubscription
 import com.margelo.nitro.camera.extensions.getCameraInfo
-import com.margelo.nitro.camera.extensions.mapToArray
 import com.margelo.nitro.camera.public.NativeCameraOutput
 import com.margelo.nitro.camera.session.ActiveCameraSession
 import com.margelo.nitro.camera.session.ActiveCameraSessionMulti
@@ -29,7 +23,9 @@ import com.margelo.nitro.camera.session.ConstraintResolver
 import com.margelo.nitro.camera.session.toConfig
 import com.margelo.nitro.camera.utils.CustomLifecycle
 import com.margelo.nitro.camera.utils.DirectByteBufferPool
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 
@@ -94,8 +90,8 @@ class HybridCameraSession(
           // Notify outputs that their use-cases are now attached to the Camera
           config.preparedUseCases.forEach { it.notifyAttached() }
           activeSession = ActiveCameraSessionSingle(camera, this)
-          applyInitialConfig(camera, connection.initialZoom, connection.initialExposureBias)
           val controller = HybridCameraController(camera)
+          controller.applyInitialConfig(connection.initialZoom, connection.initialExposureBias, ::onError)
           return@async arrayOf(controller)
         }
         else -> {
@@ -128,11 +124,12 @@ class HybridCameraSession(
           // Notify all outputs that their use-cases are now attached to the Camera
           allPreparedUseCases.forEach { it.notifyAttached() }
           activeSession = ActiveCameraSessionMulti(concurrentCamera, this)
-          concurrentCamera.cameras.forEachIndexed { i, camera ->
+          val controllers = concurrentCamera.cameras.map { HybridCameraController(it) }
+          controllers.forEachIndexed { i, controller ->
             val connection = connections[i]
-            applyInitialConfig(camera, connection.initialZoom, connection.initialExposureBias)
+            controller.applyInitialConfig(connection.initialZoom, connection.initialExposureBias, ::onError)
           }
-          return@async concurrentCamera.cameras.mapToArray { HybridCameraController(it) }
+          return@async controllers.toTypedArray<HybridCameraControllerSpec>()
         }
       }
     }
@@ -159,20 +156,6 @@ class HybridCameraSession(
       cameraProvider.unbindAll()
     }
     DirectByteBufferPool.Shared.clear()
-  }
-
-  @UiThread
-  private fun applyInitialConfig(
-    camera: Camera,
-    initialZoom: Double?,
-    initialExposureBias: Double?,
-  ) {
-    if (initialZoom != null) {
-      camera.cameraControl.setZoomRatio(initialZoom.toFloat())
-    }
-    if (initialExposureBias != null) {
-      camera.cameraControl.setExposureCompensationIndex(initialExposureBias.toInt())
-    }
   }
 
   // pragma MARK: Lifecycle Changed Callbacks

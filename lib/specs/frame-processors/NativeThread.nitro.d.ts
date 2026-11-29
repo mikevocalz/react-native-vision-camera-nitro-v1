@@ -51,5 +51,14 @@ export declare class NativeThread extends HybridObject {
      * - When called from native, this actually runs the {@linkcode task} on this Thread.
      */
     runOnThread(task: () => void): void;
+    /**
+     * Returns `true` if the caller is currently running on this
+     * {@linkcode NativeThread}, and `false` otherwise.
+     *
+     * This includes code the Thread's owner runs on it directly
+     * (for example a Camera output delivering a Frame), not only
+     * tasks scheduled through {@linkcode runOnThread}.
+     */
+    isOnThread(): boolean;
 }
 export * from '#nitro/NativeThread';
