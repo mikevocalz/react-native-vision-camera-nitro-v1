@@ -1,4 +1,11 @@
-import { assert, beforeAll, describe, expect, it } from 'react-native-harness'
+import {
+  assert,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  waitFor,
+} from 'react-native-harness'
 import type {
   CameraDevice,
   CameraDeviceFactory,
@@ -121,15 +128,22 @@ describe('VisionCamera - Controller', () => {
       await controller.setZoom(controller.minZoom)
       const targetZoom = Math.min(controller.maxZoom, controller.minZoom + 0.1)
       await controller.startZoomAnimation(targetZoom, 100)
-      expect(controller.zoom).toBeCloseTo(targetZoom, 1)
+      // `zoom` reads the camera's reported zoom state, which CameraX publishes
+      // asynchronously after the last setZoomRatio call takes effect.
+      await waitFor(
+        () => {
+          expect(controller.zoom).toBeCloseTo(targetZoom, 1)
+        },
+        { timeout: 2_000 },
+      )
       await controller.cancelZoomAnimation()
     } finally {
       await session.stop()
     }
   })
 
-  // TODO(Android): Re-enable once initial CameraX control config is applied after the camera is active.
-  it.skip('honors initialZoom passed to configure', async () => {
+  // The initial zoom takes effect once the camera opens, so wait for it.
+  it('honors initialZoom passed to configure', async () => {
     const session = await VisionCamera.createCameraSession(false)
     const photoOutput = VisionCamera.createPhotoOutput({
       targetResolution: CommonResolutions.HD_4_3,
@@ -151,7 +165,12 @@ describe('VisionCamera - Controller', () => {
     ])
     await session.start()
     try {
-      expect(controller?.zoom).toBe(desiredZoom)
+      await waitFor(
+        () => {
+          expect(controller?.zoom).toBeCloseTo(desiredZoom, 2)
+        },
+        { timeout: 5_000 },
+      )
     } finally {
       await session.stop()
     }
@@ -435,8 +454,8 @@ describe('VisionCamera - Controller', () => {
     }
   })
 
-  // TODO(Android): Re-enable once initial CameraX control config is applied after the camera is active.
-  it.skip('honors initialExposureBias passed to configure', async (context) => {
+  // The initial exposure bias takes effect once the camera opens, so wait for it.
+  it('honors initialExposureBias passed to configure', async (context) => {
     if (!backDevice.supportsExposureBias) {
       return context.skip(
         'initialExposureBias: device does not support exposure bias',
@@ -462,7 +481,12 @@ describe('VisionCamera - Controller', () => {
     await session.start()
 
     try {
-      expect(controller.exposureBias).toBeCloseTo(initial, 4)
+      await waitFor(
+        () => {
+          expect(controller.exposureBias).toBeCloseTo(initial, 4)
+        },
+        { timeout: 5_000 },
+      )
     } finally {
       await session.stop()
     }
