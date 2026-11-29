@@ -1,8 +1,5 @@
 package com.margelo.nitro.camera
 
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.invoke
-
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -24,7 +21,9 @@ import com.margelo.nitro.camera.hybrids.inputs.HybridCameraDevice
 import com.margelo.nitro.camera.hybrids.inputs.HybridCameraExtension
 import com.margelo.nitro.camera.public.NativeCameraDevice
 import com.margelo.nitro.camera.utils.IdentifiableExecutor
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 
 class HybridCameraDeviceFactory(
   val cameraProvider: ProcessCameraProvider,

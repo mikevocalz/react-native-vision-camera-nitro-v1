@@ -1,8 +1,5 @@
 package com.margelo.nitro.camera.hybrids.recording
 
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.invoke
-
 import androidx.camera.video.PendingRecording
 import androidx.camera.video.Recording
 import androidx.camera.video.VideoRecordEvent
@@ -11,7 +8,9 @@ import com.margelo.nitro.camera.RecordingFinishedReason
 import com.margelo.nitro.camera.extensions.VideoRecorderError
 import com.margelo.nitro.camera.extensions.parallel
 import com.margelo.nitro.camera.utils.IdentifiableExecutor
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import com.margelo.nitro.core.resolve
 import java.io.File
 

@@ -1,8 +1,5 @@
 package com.margelo.nitro.camera.hybrids.outputs
 
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.invoke
-
 import android.media.MediaActionSound
 import android.os.SystemClock
 import android.util.Log
@@ -35,7 +32,9 @@ import com.margelo.nitro.camera.extensions.surfaceRotation
 import com.margelo.nitro.camera.hybrids.instances.HybridPhoto
 import com.margelo.nitro.camera.public.NativeCameraOutput
 import com.margelo.nitro.camera.public.NativeLocation
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import com.margelo.nitro.core.resolved
 import com.margelo.nitro.image.HybridImage
 import kotlinx.coroutines.CoroutineScope

@@ -14,6 +14,8 @@
 #include <VisionCamera/private/JHybridNativeThreadSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <VisionCamera/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 
@@ -62,6 +64,7 @@ namespace margelo::nitro::camera {
   public:
     // Methods
     void runOnThread(const jni::local_ref<JCallback<margelo::nitro::camera::JCallback_void::JavaPart>>& task);
+    jboolean isOnThread();
 
   public:
     // Constructor and static members

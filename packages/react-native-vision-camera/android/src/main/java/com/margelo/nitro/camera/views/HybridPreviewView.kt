@@ -1,8 +1,5 @@
 package com.margelo.nitro.camera.views
 
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.invoke
-
 import android.graphics.Matrix
 import android.util.Log
 import android.view.MotionEvent
@@ -28,7 +25,9 @@ import com.margelo.nitro.camera.extensions.installHierarchyFitter
 import com.margelo.nitro.camera.hybrids.metering.HybridMeteringPoint
 import com.margelo.nitro.camera.public.NativeGestureController
 import com.margelo.nitro.camera.public.NativePreviewOutput
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import com.margelo.nitro.image.HybridImage
 import com.margelo.nitro.image.HybridImageSpec
 import kotlinx.coroutines.CoroutineScope
