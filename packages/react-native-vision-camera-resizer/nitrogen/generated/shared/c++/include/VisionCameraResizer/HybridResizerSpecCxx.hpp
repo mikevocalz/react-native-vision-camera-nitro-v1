@@ -27,6 +27,7 @@ namespace margelo::nitro::camera::resizer {
     }
 
     margelo::nitro::camera::resizer::HybridGPUFrameSpecCxx resize(const margelo::nitro::camera::resizer::adapters::VisionCamera::HybridFrameSpecCxx& frame) const;
+    bool canResize(const margelo::nitro::camera::resizer::adapters::VisionCamera::HybridFrameSpecCxx& frame) const;
 
     friend bool operator==(const HybridResizerSpecCxx& lhs, const HybridResizerSpecCxx& rhs) noexcept {
       return lhs.getNativeObject() == rhs.getNativeObject();

@@ -41,6 +41,15 @@ namespace margelo::nitro::camera::worklets::adapters::VisionCamera {
     __implementation->runOnThread(SwiftConverter<margelo::nitro::Callback<void()>, margelo::nitro::Callback<void()>>::toSwift(task));
   }
 
+  bool HybridNativeThreadSpecCxx::isOnThread() const {
+    auto __implementation = std::dynamic_pointer_cast<margelo::nitro::camera::HybridNativeThreadSpecSwift>(getNativeObject());
+    if (__implementation == nullptr) [[unlikely]] {
+      throw std::invalid_argument("Cannot call NativeThread.isOnThread on an empty or incompatible C++ adapter.");
+    }
+    auto __result = __implementation->isOnThread();
+    return SwiftConverter<bool, bool>::fromSwift(__result);
+  }
+
 } // namespace margelo::nitro::camera::worklets::adapters::VisionCamera
 
 namespace margelo::nitro {

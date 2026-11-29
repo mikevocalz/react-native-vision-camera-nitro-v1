@@ -1,8 +1,5 @@
 package com.margelo.nitro.camera.hybrids.outputs
 
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.callSync
-
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import com.margelo.nitro.camera.CameraOrientation
@@ -24,6 +21,8 @@ import com.margelo.nitro.camera.hybrids.HybridNativeThread
 import com.margelo.nitro.camera.hybrids.instances.HybridFrame
 import com.margelo.nitro.camera.public.NativeCameraOutput
 import com.margelo.nitro.camera.utils.IdentifiableExecutor
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.callSync
 
 class HybridFrameOutput(
   private val options: FrameOutputOptions,

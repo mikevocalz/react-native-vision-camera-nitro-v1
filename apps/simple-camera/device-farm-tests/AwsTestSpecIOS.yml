@@ -26,6 +26,7 @@ phases:
 
         cd "$HARNESS_REPO_ROOT"
         ~/.bun/bin/bun install --frozen-lockfile
+        ~/.bun/bin/bun run build
 
   test:
     commands:

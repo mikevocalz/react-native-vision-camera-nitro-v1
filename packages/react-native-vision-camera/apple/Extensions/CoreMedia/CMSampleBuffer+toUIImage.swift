@@ -5,10 +5,10 @@
 ///
 
 import AVFoundation
-import UIKit
 import CoreImage
 import Foundation
 import NitroModules
+import UIKit
 
 extension CMSampleBuffer {
   func toUIImage(orientation: UIImage.Orientation) throws -> UIImage {

@@ -384,7 +384,11 @@ describe('VisionCamera - Video', () => {
     try {
       // 2. Start recording on the back camera
       await recorder.startRecording(() => finished.resolve(), finished.reject)
-      await sleep(500)
+      // Wait until the encoder has written data. CameraX finalizes a recording
+      // that produced no data with ERROR_NO_VALID_DATA, which the fixed 500 ms
+      // sleeps here ran into on the CI emulator.
+      await waitUntil(() => recorder.recordedFileSize > 0, { timeout: 10_000 })
+      const bytesBeforeSwitch = recorder.recordedFileSize
 
       // 3. Reconfigure the running session with the front camera — the
       //    persistent recorder must keep running across the input switch.
@@ -395,7 +399,10 @@ describe('VisionCamera - Video', () => {
           constraints: [],
         },
       ])
-      await sleep(500)
+      // The recording must keep growing with frames from the front camera.
+      await waitUntil(() => recorder.recordedFileSize > bytesBeforeSwitch, {
+        timeout: 10_000,
+      })
 
       // 4. Stop the recording — the file should contain footage from both cameras.
       await recorder.stopRecording()

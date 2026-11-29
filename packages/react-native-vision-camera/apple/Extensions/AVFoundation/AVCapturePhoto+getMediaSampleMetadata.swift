@@ -5,9 +5,9 @@
 ///
 
 import AVFoundation
-import UIKit
 import Foundation
 import NitroModules
+import UIKit
 
 extension AVCapturePhoto {
   func getMediaSampleMetadata() throws -> MediaSampleMetadata {

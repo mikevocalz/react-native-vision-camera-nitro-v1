@@ -6,11 +6,11 @@
 
 #pragma once
 
+#include "vulkan/VulkanResizerPipeline.hpp"
 #include <VisionCameraResizer/HybridFrameSpecCxx+VisionCamera.hpp>
 #include <VisionCameraResizer/HybridGPUFrameSpecCxx.hpp>
 #include <VisionCameraResizer/HybridResizerSpec.hpp>
 #include <VisionCameraResizer/ResizerOptions.hpp>
-#include "vulkan/VulkanResizerPipeline.hpp"
 
 #include <memory>
 
@@ -26,6 +26,7 @@ public:
   ~HybridResizer() override = default;
 
   HybridGPUFrameSpecCxx resize(const adapters::VisionCamera::HybridFrameSpecCxx& frame) override;
+  bool canResize(const adapters::VisionCamera::HybridFrameSpecCxx& frame) override;
   void dispose() override;
   size_t getExternalMemorySize() noexcept override;
 

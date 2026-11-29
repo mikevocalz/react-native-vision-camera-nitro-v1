@@ -73,7 +73,8 @@ final class HybridCameraVideoOutput: HybridCameraVideoOutputSpec, NativeCameraOu
 
   func getSupportedVideoCodecs() throws -> [VideoCodec] {
     guard output.connection(with: .video) != nil else {
-      throw RuntimeError("Cannot call `getSupportedVideoCodecs()` when VideoOutput is not yet connected to the CameraSession!"
+      throw RuntimeError(
+        "Cannot call `getSupportedVideoCodecs()` when VideoOutput is not yet connected to the CameraSession!"
       )
     }
     return output.availableVideoCodecTypes.map { VideoCodec(avCodec: $0) }
@@ -82,7 +83,8 @@ final class HybridCameraVideoOutput: HybridCameraVideoOutputSpec, NativeCameraOu
   func setOutputSettings(settings: VideoOutputSettings) -> any Promise<Void> {
     return .parallel(queue) {
       guard let connection = self.output.connection(with: .video) else {
-        throw RuntimeError("Cannot set output settings when VideoOutput is not yet connected to the CameraSession!"
+        throw RuntimeError(
+          "Cannot set output settings when VideoOutput is not yet connected to the CameraSession!"
         )
       }
 
@@ -95,7 +97,8 @@ final class HybridCameraVideoOutput: HybridCameraVideoOutputSpec, NativeCameraOu
 
         let avCodec = try codec.toAVVideoCodecType()
         guard self.output.availableVideoCodecTypes.contains(avCodec) else {
-          throw RuntimeError("Video codec \(codec.stringValue) is not supported by this device! "
+          throw RuntimeError(
+            "Video codec \(codec.stringValue) is not supported by this device! "
               + "Supported codecs: \(self.output.availableVideoCodecTypes.map(\.rawValue))")
         }
 

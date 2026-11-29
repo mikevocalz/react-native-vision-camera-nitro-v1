@@ -12,7 +12,9 @@
     "test:harness:android": "react-native-harness --harnessRunner android",
     "test:harness:ios": "HARNESS_METRO_BIND_HOST=:: react-native-harness --harnessRunner ios",
     "spm": "react-native spm",
-    "build:ios": "cd ios && xcodebuild -project SimpleCamera.xcodeproj -scheme SimpleCamera -configuration Debug -sdk iphonesimulator -destination \"generic/platform=iOS Simulator\" COMPILER_INDEX_STORE_ENABLE=NO"
+    "build:ios": "cd ios && xcodebuild -workspace SimpleCamera.xcworkspace -scheme SimpleCamera -configuration Debug -sdk iphonesimulator -destination \"generic/platform=iOS Simulator\" COMPILER_INDEX_STORE_ENABLE=NO",
+    "bundle-install": "bundle install",
+    "pods": "cd ios && bundle exec pod install"
   },
   "dependencies": {
     "@react-native-community/blur": "^4.4.1",

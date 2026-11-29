@@ -639,11 +639,21 @@ describe('VisionCamera - Coordinates', () => {
     }
   })
 
-  // Analyzer coordinates may be reported in the Frame's intended/oriented
-  // image space, while Frame.convertFramePointToCameraPoint consumes raw
-  // buffer-space points. The center-only test above cannot catch an
-  // off-center rectangle drifting after orientation is applied.
-  // See https://github.com/margelo/react-native-vision-camera/pull/3878.
+  // Frame.convertFramePointToCameraPoint takes raw buffer-space points on both
+  // platforms (iOS FrameCoordinateSystemConverter, Android's inverted
+  // sensorToBufferTransformMatrix). Analyzers often report coordinates in the
+  // Frame's oriented image space, so a caller maps those to buffer space first.
+  // This test checks that path for an off-center rectangle, which the
+  // center-only test above cannot catch.
+  //
+  // Upstream #3896 asserted that oriented and buffer-space inputs give the
+  // same camera bounds. That cannot hold for any one mapping once the
+  // orientation is not 'up', so it failed on every rotated Frame. #3878 is the
+  // closed demo PR for the portrait overlay misalignment it chased. Here the
+  // oriented rectangle, mapped to buffer space, must survive the camera round
+  // trip, and the unmapped oriented points must land somewhere else.
+  // https://github.com/margelo/react-native-vision-camera/pull/3896
+  // https://github.com/margelo/react-native-vision-camera/pull/3878
   it('maps oriented Frame rectangles into the same Camera bounds', async (context) => {
     const session = await VisionCamera.createCameraSession(false)
     const frameOutput = VisionCamera.createFrameOutput({
@@ -671,8 +681,10 @@ describe('VisionCamera - Coordinates', () => {
     }
     type ProjectionReport = {
       orientation: string
-      expected: Bounds
-      reported: Bounds
+      bufferCorners: Point[]
+      roundTripped: Point[]
+      buffer: Bounds
+      unmapped: Bounds
     }
     let report: ProjectionReport | undefined
     const onReport = (r: ProjectionReport) => {
@@ -731,12 +743,17 @@ describe('VisionCamera - Coordinates', () => {
         }
       }
 
+      const bufferCorners = orientedCorners.map(orientedPointToFramePoint)
       scheduleOnRN(onReport, {
         orientation: frame.orientation,
-        expected: getCameraBounds(
-          orientedCorners.map(orientedPointToFramePoint),
+        bufferCorners,
+        roundTripped: bufferCorners.map((point) =>
+          frame.convertCameraPointToFramePoint(
+            frame.convertFramePointToCameraPoint(point),
+          ),
         ),
-        reported: getCameraBounds(orientedCorners),
+        buffer: getCameraBounds(bufferCorners),
+        unmapped: getCameraBounds(orientedCorners),
       })
       frame.dispose()
     })
@@ -756,9 +773,20 @@ describe('VisionCamera - Coordinates', () => {
         )
       }
 
-      for (const edge of ['left', 'top', 'right', 'bottom'] as const) {
-        expect(r.reported[edge]).toBeCloseTo(r.expected[edge], 0)
-      }
+      // Buffer-space corners survive Frame -> Camera -> Frame within half a pixel.
+      expect(r.roundTripped).toHaveLength(r.bufferCorners.length)
+      r.bufferCorners.forEach((corner, i) => {
+        const roundTripped = r.roundTripped[i]
+        assert.exists(roundTripped)
+        expect(roundTripped.x).toBeCloseTo(corner.x, 0)
+        expect(roundTripped.y).toBeCloseTo(corner.y, 0)
+      })
+      // Passing the oriented points without mapping them gives other bounds,
+      // so the conversion really does read its input as buffer space.
+      const differs = (['left', 'top', 'right', 'bottom'] as const).some(
+        (edge) => Math.abs(r.unmapped[edge] - r.buffer[edge]) > 1e-3,
+      )
+      expect(differs).toBe(true)
     } finally {
       runtime.setOnFrameCallback(frameOutput, undefined)
       errorSub.remove()

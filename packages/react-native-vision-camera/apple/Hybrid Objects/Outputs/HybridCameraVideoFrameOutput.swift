@@ -92,7 +92,8 @@ final class HybridCameraVideoFrameOutput: HybridCameraVideoOutputSpec, NativeCam
 
   func getSupportedVideoCodecs() throws -> [VideoCodec] {
     guard output.connection(with: .video) != nil else {
-      throw RuntimeError("Cannot call `getSupportedVideoCodecs()` when VideoOutput is not yet connected to the CameraSession!"
+      throw RuntimeError(
+        "Cannot call `getSupportedVideoCodecs()` when VideoOutput is not yet connected to the CameraSession!"
       )
     }
     let availableCodecs = output.availableVideoCodecTypesForAssetWriter(writingTo: fileType.toAVFileType())

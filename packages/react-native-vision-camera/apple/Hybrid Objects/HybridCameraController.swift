@@ -153,7 +153,8 @@ final class HybridCameraController: HybridCameraControllerSpec, NativeCameraCont
       let device = self.captureDevice
       guard zoom >= device.minAvailableVideoZoomFactor && zoom <= device.maxAvailableVideoZoomFactor
       else {
-        throw RuntimeError("`zoom` is not within the device's `minZoom` and `maxZoom` range! (Received: \(zoom), `device.minZoom`: \(device.minAvailableVideoZoomFactor), `device.maxZoom`: \(device.maxAvailableVideoZoomFactor)"
+        throw RuntimeError(
+          "`zoom` is not within the device's `minZoom` and `maxZoom` range! (Received: \(zoom), `device.minZoom`: \(device.minAvailableVideoZoomFactor), `device.maxZoom`: \(device.maxAvailableVideoZoomFactor)"
         )
       }
       // 2. Clamp zoom to the active format's max zoom (might be slightly smaller than device max zoom)
@@ -277,7 +278,8 @@ final class HybridCameraController: HybridCameraControllerSpec, NativeCameraCont
           // We set it to off, we can ignore that we don't have a torch.
           return
         }
-        throw RuntimeError("Tried setting torch mode to `\(mode.stringValue)`, but the device does not have a `torch`!"
+        throw RuntimeError(
+          "Tried setting torch mode to `\(mode.stringValue)`, but the device does not have a `torch`!"
         )
       }
 
@@ -294,7 +296,8 @@ final class HybridCameraController: HybridCameraControllerSpec, NativeCameraCont
   func enableTorchWithStrength(strength: Double) -> any Promise<Void> {
     return captureDevice.withLock(queue) {
       guard self.device.supportsTorchStrength else {
-        throw RuntimeError("Cannot enable torch - this CameraDevice does not support setting torch strength! (See `device.supportsTorchStrength`)"
+        throw RuntimeError(
+          "Cannot enable torch - this CameraDevice does not support setting torch strength! (See `device.supportsTorchStrength`)"
         )
       }
       let minStrength = self.captureDevice.minTorchStrength
@@ -404,12 +407,14 @@ final class HybridCameraController: HybridCameraControllerSpec, NativeCameraCont
         duration >= device.activeFormat.minExposureDuration.seconds
           && duration <= device.activeFormat.maxExposureDuration.seconds
       else {
-        throw RuntimeError("`duration` is not within the currently selected Format's `minExposureDuration` and `maxExposureDuration` range! (Received: \(duration), `activeFormat.minExposureDuration`: \(device.activeFormat.minExposureDuration.seconds), `activeFormat.maxExposureDuration`: \(device.activeFormat.maxExposureDuration.seconds)"
+        throw RuntimeError(
+          "`duration` is not within the currently selected Format's `minExposureDuration` and `maxExposureDuration` range! (Received: \(duration), `activeFormat.minExposureDuration`: \(device.activeFormat.minExposureDuration.seconds), `activeFormat.maxExposureDuration`: \(device.activeFormat.maxExposureDuration.seconds)"
         )
       }
       let iso = Float(iso)
       guard iso >= device.activeFormat.minISO && iso <= device.activeFormat.maxISO else {
-        throw RuntimeError("`iso` is not within the currently selected Format's `minISO` and `maxISO` range! (Received: \(iso), `activeFormat.minISO`: \(device.activeFormat.minISO), `activeFormat.maxISO`: \(device.activeFormat.maxISO)"
+        throw RuntimeError(
+          "`iso` is not within the currently selected Format's `minISO` and `maxISO` range! (Received: \(iso), `activeFormat.minISO`: \(device.activeFormat.minISO), `activeFormat.maxISO`: \(device.activeFormat.maxISO)"
         )
       }
 
@@ -457,15 +462,18 @@ final class HybridCameraController: HybridCameraControllerSpec, NativeCameraCont
       let greenGain = Float(whiteBalanceGains.greenGain)
       let blueGain = Float(whiteBalanceGains.blueGain)
       guard redGain >= 1 && redGain <= device.maxWhiteBalanceGain else {
-        throw RuntimeError("`whiteBalanceGains.redGain` is not within the range of `1` to `device.maxWhiteBalanceGain`! (Received: \(redGain), min: 1.0, `device.maxWhiteBalanceGain`: \(device.maxWhiteBalanceGain)"
+        throw RuntimeError(
+          "`whiteBalanceGains.redGain` is not within the range of `1` to `device.maxWhiteBalanceGain`! (Received: \(redGain), min: 1.0, `device.maxWhiteBalanceGain`: \(device.maxWhiteBalanceGain)"
         )
       }
       guard greenGain >= 1 && greenGain <= device.maxWhiteBalanceGain else {
-        throw RuntimeError("`whiteBalanceGains.greenGain` is not within the range of `1` to `device.maxWhiteBalanceGain`! (Received: \(greenGain), min: 1.0, `device.maxWhiteBalanceGain`: \(device.maxWhiteBalanceGain)"
+        throw RuntimeError(
+          "`whiteBalanceGains.greenGain` is not within the range of `1` to `device.maxWhiteBalanceGain`! (Received: \(greenGain), min: 1.0, `device.maxWhiteBalanceGain`: \(device.maxWhiteBalanceGain)"
         )
       }
       guard blueGain >= 1 && blueGain <= device.maxWhiteBalanceGain else {
-        throw RuntimeError("`whiteBalanceGains.blueGain` is not within the range of `1` to `device.maxWhiteBalanceGain`! (Received: \(blueGain), min: 1.0, `device.maxWhiteBalanceGain`: \(device.maxWhiteBalanceGain)"
+        throw RuntimeError(
+          "`whiteBalanceGains.blueGain` is not within the range of `1` to `device.maxWhiteBalanceGain`! (Received: \(blueGain), min: 1.0, `device.maxWhiteBalanceGain`: \(device.maxWhiteBalanceGain)"
         )
       }
 

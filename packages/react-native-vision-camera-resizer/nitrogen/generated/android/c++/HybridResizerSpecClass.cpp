@@ -17,6 +17,7 @@ namespace margelo::nitro::camera::resizer {
   const std::shared_ptr<const HybridClass>& HybridResizerSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("resize", &HybridResizerSpec::resize);
+      clazz.registerHybridMethod("canResize", &HybridResizerSpec::canResize);
     });
     return hybridClass;
   }

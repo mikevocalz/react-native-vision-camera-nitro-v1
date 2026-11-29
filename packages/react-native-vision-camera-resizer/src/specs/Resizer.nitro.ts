@@ -106,6 +106,21 @@ export declare class Resizer extends HybridObject {
    * ```
    */
   resize(frame: Frame): GPUFrame
+  /**
+   * Returns whether {@linkcode resize | resize(...)} can read the given
+   * {@linkcode frame}'s pixels on the GPU.
+   *
+   * - On iOS, this is `true` for any {@linkcode Frame} that still holds its
+   *   pixel buffer.
+   * - On Android, this asks Vulkan whether it can import the Frame's
+   *   `AHardwareBuffer` (`vkGetAndroidHardwareBufferPropertiesANDROID`).
+   *   Not every driver can import every camera buffer: the Android emulator's
+   *   Vulkan driver rejects the buffers of `pixelFormat: 'yuv'` Frames.
+   *
+   * {@linkcode ResizerFactory.isAvailable | isAvailable()} only says whether
+   * the GPU pipeline exists; this says whether it accepts a specific Frame.
+   */
+  canResize(frame: Frame): boolean
 }
 
 export * from '#nitro/Resizer'

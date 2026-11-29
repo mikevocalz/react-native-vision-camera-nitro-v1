@@ -28,6 +28,14 @@ namespace margelo::nitro::camera::resizer {
     return __implementation->resize(std::forward<decltype(frame)>(frame));
   }
 
+  bool HybridResizerSpecCxx::canResize(const margelo::nitro::camera::resizer::adapters::VisionCamera::HybridFrameSpecCxx& frame) const {
+    auto __implementation = std::dynamic_pointer_cast<margelo::nitro::camera::resizer::HybridResizerSpec>(getNativeObject());
+    if (__implementation == nullptr) [[unlikely]] {
+      throw std::invalid_argument("Cannot call Resizer.canResize on an empty or incompatible C++ adapter.");
+    }
+    return __implementation->canResize(std::forward<decltype(frame)>(frame));
+  }
+
 } // namespace margelo::nitro::camera::resizer
 
 namespace margelo::nitro {

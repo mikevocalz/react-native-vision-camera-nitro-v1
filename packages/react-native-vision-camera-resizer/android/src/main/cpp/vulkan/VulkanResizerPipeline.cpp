@@ -117,6 +117,29 @@ std::shared_ptr<VulkanBufferView> VulkanResizerPipeline::run(AHardwareBuffer* ha
   return outputBufferView;
 }
 
+bool VulkanResizerPipeline::canImport(AHardwareBuffer* hardwareBuffer) const noexcept {
+  if (hardwareBuffer == nullptr) {
+    return false;
+  }
+  AHardwareBuffer_Desc description{};
+  AHardwareBuffer_describe(hardwareBuffer, &description);
+  if (description.width == 0 || description.height == 0 || description.format == AHARDWAREBUFFER_FORMAT_BLOB) {
+    return false;
+  }
+
+  std::lock_guard<std::mutex> lock(_stateMutex);
+  if (_instance == VK_NULL_HANDLE || _hardwareBufferInterop == nullptr) {
+    return false;
+  }
+  try {
+    // The same property query run() starts with; it throws for buffers Vulkan cannot import or sample.
+    static_cast<void>(_hardwareBufferInterop->queryProperties(hardwareBuffer));
+    return true;
+  } catch (...) {
+    return false;
+  }
+}
+
 bool VulkanResizerPipeline::hasActiveOutputView() const noexcept {
   std::lock_guard<std::mutex> lock(_stateMutex);
   if (_instance == VK_NULL_HANDLE || _outputBuffer == nullptr) {

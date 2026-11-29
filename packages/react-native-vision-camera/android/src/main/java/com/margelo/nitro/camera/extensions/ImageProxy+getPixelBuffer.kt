@@ -4,20 +4,27 @@ import android.hardware.HardwareBuffer
 import android.os.Build
 import androidx.camera.core.ImageProxy
 import com.margelo.nitro.camera.utils.DirectByteBufferPool
+import com.margelo.nitro.camera.utils.NativeBufferHelper
 import com.margelo.nitro.core.ArrayBuffer
 import java.nio.ByteBuffer
 
-val HardwareBuffer.isCpuReadable: Boolean
-  get() {
-    val readableUsageFlags = HardwareBuffer.USAGE_CPU_READ_RARELY or HardwareBuffer.USAGE_CPU_READ_OFTEN
-    return (usage and readableUsageFlags) != 0L
-  }
+/**
+ * Whether this buffer can be locked for CPU reads. The usage flag alone is not
+ * enough: on the CI emulator, camera buffers that carry a CPU-read usage flag
+ * still fail AHardwareBuffer_lock. This locks and unlocks the buffer once, so
+ * callers can fall back to the Image's CPU planes.
+ */
+fun HardwareBuffer.canLockForCpuRead(): Boolean {
+  val readableUsageFlags = HardwareBuffer.USAGE_CPU_READ_RARELY or HardwareBuffer.USAGE_CPU_READ_OFTEN
+  if ((usage and readableUsageFlags) == 0L) return false
+  return NativeBufferHelper.canLockForCpuRead(this)
+}
 
 val ImageProxy.hasPixelBuffer: Boolean
   get() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
       hardwareBuffer?.use { hardwareBuffer ->
-        if (hardwareBuffer.isCpuReadable) {
+        if (hardwareBuffer.canLockForCpuRead()) {
           // We have CPU-readable GPU-backed Pixel Data.
           return true
         }
@@ -52,7 +59,7 @@ private fun ByteBuffer.wrapOrCopyIntoArrayBuffer(): DisposableArrayBuffer {
 fun ImageProxy.getPixelBuffer(): DisposableArrayBuffer {
   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
     hardwareBuffer?.use { hardwareBuffer ->
-      if (hardwareBuffer.isCpuReadable) {
+      if (hardwareBuffer.canLockForCpuRead()) {
         // Fast Path: We have a CPU-readable HardwareBuffer.
         val arrayBuffer = ArrayBuffer.wrap(hardwareBuffer)
         return DisposableArrayBuffer(arrayBuffer) {

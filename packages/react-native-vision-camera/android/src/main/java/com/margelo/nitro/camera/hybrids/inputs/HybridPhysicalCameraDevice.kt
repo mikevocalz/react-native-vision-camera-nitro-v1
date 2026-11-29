@@ -18,7 +18,7 @@ import com.margelo.nitro.camera.TargetStabilizationMode
 import com.margelo.nitro.camera.extensions.cameraCharacteristicsOrNull
 import com.margelo.nitro.camera.extensions.cameraIdOrNull
 import com.margelo.nitro.camera.extensions.contains
-import com.margelo.nitro.camera.extensions.deviceType
+import com.margelo.nitro.camera.extensions.converters.fromPhysicalCamera
 import com.margelo.nitro.camera.extensions.focalLength
 import com.margelo.nitro.camera.extensions.getDefaultSimulatedAperture
 import com.margelo.nitro.camera.extensions.localizedName
@@ -34,6 +34,7 @@ import com.margelo.nitro.camera.public.NativeCameraDevice
 @SuppressLint("RestrictedApi")
 class HybridPhysicalCameraDevice(
   override val cameraInfo: CameraInfo,
+  private val logicalCameraInfo: CameraInfo,
 ) : HybridCameraDeviceSpec(),
   NativeCameraDevice {
   private val cameraCharacteristics = cameraInfo.cameraCharacteristicsOrNull
@@ -51,7 +52,7 @@ class HybridPhysicalCameraDevice(
     get() = Build.MANUFACTURER
 
   override val type: DeviceType
-    get() = cameraInfo.deviceType
+    get() = DeviceType.fromPhysicalCamera(cameraCharacteristics, logicalCameraInfo.cameraCharacteristicsOrNull)
 
   override val position: CameraPosition
     get() = cameraInfo.position

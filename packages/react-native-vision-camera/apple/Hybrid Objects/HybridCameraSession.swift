@@ -428,7 +428,8 @@ final class HybridCameraSession: HybridCameraSessionSpec, @unchecked Sendable {
       {
         onError(error)
       } else {
-        let unknownError = RuntimeError("CameraSession encountered an Error, but the payload didn't contain an `AVCaptureSessionErrorKey`!"
+        let unknownError = RuntimeError(
+          "CameraSession encountered an Error, but the payload didn't contain an `AVCaptureSessionErrorKey`!"
         )
         onError(unknownError)
       }

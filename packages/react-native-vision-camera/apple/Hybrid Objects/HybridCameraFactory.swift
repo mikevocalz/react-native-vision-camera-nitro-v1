@@ -23,7 +23,8 @@ final class VisionCamera: HybridCameraFactorySpec, @unchecked Sendable {
   func requestCameraPermission() -> any Promise<Bool> {
     return .async {
       guard Bundle.main.infoDictionary?["NSCameraUsageDescription"] != nil else {
-        throw RuntimeError("Cannot request Camera Permission - Your Info.plist does not contain a `NSCameraUsageDescription` key!"
+        throw RuntimeError(
+          "Cannot request Camera Permission - Your Info.plist does not contain a `NSCameraUsageDescription` key!"
         )
       }
       return await AVCaptureDevice.requestAccess(for: .video)
@@ -33,7 +34,8 @@ final class VisionCamera: HybridCameraFactorySpec, @unchecked Sendable {
   func requestMicrophonePermission() -> any Promise<Bool> {
     return .async {
       guard Bundle.main.infoDictionary?["NSMicrophoneUsageDescription"] != nil else {
-        throw RuntimeError("Cannot request Microphone Permission - Your Info.plist does not contain a `NSMicrophoneUsageDescription` key!"
+        throw RuntimeError(
+          "Cannot request Microphone Permission - Your Info.plist does not contain a `NSMicrophoneUsageDescription` key!"
         )
       }
       return await AVCaptureDevice.requestAccess(for: .audio)
@@ -48,7 +50,8 @@ final class VisionCamera: HybridCameraFactorySpec, @unchecked Sendable {
     return .async {
       if enableMultiCam {
         guard self.supportsMultiCamSessions else {
-          throw RuntimeError("Failed to create CameraSession - this device does not support multi-cam session! (See .supportsMultiCamSession)"
+          throw RuntimeError(
+            "Failed to create CameraSession - this device does not support multi-cam session! (See .supportsMultiCamSession)"
           )
         }
       }

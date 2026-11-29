@@ -18,6 +18,7 @@ public protocol HybridResizerSpec_protocol: HybridResizerSpec_base, HybridObject
 
   // Methods
   func resize(frame: (any HybridFrameSpec)) throws -> (any HybridGPUFrameSpec)
+  func canResize(frame: (any HybridFrameSpec)) throws -> Bool
 
   // Static Properties
 

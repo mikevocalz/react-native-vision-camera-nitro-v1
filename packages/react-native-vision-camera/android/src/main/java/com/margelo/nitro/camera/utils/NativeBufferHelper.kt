@@ -24,5 +24,12 @@ class NativeBufferHelper {
      */
     @JvmStatic
     external fun releaseHardwareBufferPointer(hardwareBufferPointer: Long)
+
+    /**
+     * Returns whether the given HardwareBuffer (boxed as [Any]) can be
+     * locked for CPU reads, by locking and unlocking it once.
+     */
+    @JvmStatic
+    external fun canLockForCpuRead(hardwareBuffer: Any): Boolean
   }
 }

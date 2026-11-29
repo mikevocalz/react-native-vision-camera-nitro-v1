@@ -35,7 +35,8 @@ final class HybridCameraOutputSynchronizer: HybridCameraOutputSynchronizerSpec {
     }
     let allConnected = avOutputs.allSatisfy { !$0.connections.isEmpty }
     guard allConnected else {
-      throw RuntimeError("Cannot create CameraOutputSynchronizer when not all of the given outputs are connected to the Camera!"
+      throw RuntimeError(
+        "Cannot create CameraOutputSynchronizer when not all of the given outputs are connected to the Camera!"
       )
     }
     self.synchronizer = AVCaptureDataOutputSynchronizer(dataOutputs: avOutputs)

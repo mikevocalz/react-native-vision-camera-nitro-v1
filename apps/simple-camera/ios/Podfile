@@ -5,7 +5,8 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
-platform :ios, '15.5'
+# Nitro V1 pods (NitroModules, VisionCamera, NitroImage) need iOS 16.
+platform :ios, '16.0'
 prepare_react_native_project!
 
 linkage = ENV['USE_FRAMEWORKS']
@@ -16,6 +17,19 @@ end
 
 target 'SimpleCamera' do
   config = use_native_modules!
+
+  # NitroModules depends on SimdUTF (margelo/simdutf-swift), which is
+  # SwiftPM-only and not on CocoaPods trunk. The react-native-nitro-modules
+  # patch in /patches ships a podspec for it.
+  nitro_modules_dir = File.dirname(Pod::Executable.execute_command('node', ['-p',
+    'require.resolve(
+      "react-native-nitro-modules/package.json",
+      {paths: [process.argv[1]]},
+    )', __dir__]).strip)
+  # Relative, so Podfile.lock does not record this checkout's absolute path.
+  simdutf_podspec = Pathname.new(File.join(nitro_modules_dir, 'apple/cocoapods/SimdUTF.podspec'))
+    .relative_path_from(Pathname.new(__dir__)).to_s
+  pod 'SimdUTF', :podspec => simdutf_podspec
 
   use_react_native!(
     :path => config[:reactNativePath],

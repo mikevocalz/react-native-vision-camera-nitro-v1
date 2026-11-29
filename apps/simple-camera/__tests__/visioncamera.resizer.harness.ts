@@ -192,6 +192,15 @@ describe('VisionCamera - Resizer', () => {
                   'resizer: Camera Frame does not expose a native GPU buffer',
                 )
               }
+              // The Android emulator's Vulkan driver cannot import the buffers
+              // of 'yuv' Frames (VK_ERROR_INVALID_EXTERNAL_HANDLE), which the
+              // library reports through canResize().
+              const liveFrame = frame
+              if (resizers.some((resizer) => !resizer.canResize(liveFrame))) {
+                return context.skip(
+                  'resizer: the GPU cannot import this Camera Frame (Resizer.canResize() is false)',
+                )
+              }
 
               const candidatePixels = convertFrameToUprightPixels(frame)
               const stretchReference = createReferencePixels(
@@ -429,6 +438,12 @@ describe('VisionCamera - Resizer', () => {
           )
         }
         const capturedFrame = frame
+        // See the canResize() gate in the pixel-matching tests above.
+        if (resizers.some((resizer) => !resizer.canResize(capturedFrame))) {
+          return context.skip(
+            'resizer: the GPU cannot import this Camera Frame (Resizer.canResize() is false)',
+          )
+        }
 
         const rgbFrame = rgbResizer.resize(capturedFrame)
         let rgbPixels: Uint8Array

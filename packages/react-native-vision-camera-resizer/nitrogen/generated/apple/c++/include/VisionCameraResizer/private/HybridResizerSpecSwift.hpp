@@ -58,6 +58,7 @@ namespace margelo::nitro::camera::resizer {
     // Properties
     // Methods
     ::VisionCameraResizer::HybridGPUFrameSpec_cxx resize(const ::VisionCamera::HybridFrameSpec_cxx& frame);
+    bool canResize(const ::VisionCamera::HybridFrameSpec_cxx& frame);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

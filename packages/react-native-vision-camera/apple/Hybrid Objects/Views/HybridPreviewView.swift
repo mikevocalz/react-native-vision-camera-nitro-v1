@@ -5,10 +5,10 @@
 ///
 
 import AVFoundation
-import UIKit
 import Foundation
 import NitroImage
 import NitroModules
+import UIKit
 
 // `@unchecked Sendable`: Fabric sets props on the main thread and every view mutation
 // below runs in `DispatchQueue.main.async`, so its state stays on the main thread.

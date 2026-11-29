@@ -1,8 +1,5 @@
 package com.margelo.nitro.camera.hybrids.orientation
 
-import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.invoke
-
 import android.os.Build
 import android.util.Log
 import android.view.OrientationEventListener
@@ -13,6 +10,8 @@ import com.margelo.nitro.camera.HybridOrientationManagerSpec
 import com.margelo.nitro.camera.OrientationSource
 import com.margelo.nitro.camera.extensions.fromDegrees
 import com.margelo.nitro.camera.extensions.fromSurfaceRotation
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.invoke
 
 class HybridDeviceOrientationManager : HybridOrientationManagerSpec() {
   override val source: OrientationSource = OrientationSource.DEVICE

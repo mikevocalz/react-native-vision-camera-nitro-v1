@@ -78,7 +78,8 @@ extension CapturePhotoSettings {
     case .dng:
       // For RAW, we need to get the first available RAW format (often Bayer14)
       guard let rawFormat = output.bestRawPixelFormat else {
-        throw RuntimeError("This PhotoOutput does not support raw capture (\"dng\" format)! "
+        throw RuntimeError(
+          "This PhotoOutput does not support raw capture (\"dng\" format)! "
             + "Select a Format that contains `dng` in its `supportedPhotoContainerFormats` to capture raw photos."
         )
       }
@@ -135,7 +136,8 @@ extension CapturePhotoSettings {
       // TODO: This is probably broken since we need to set `output.enableDepthDataDelivery` first,
       //       at init or configuration time (configure(...)), not at each capture.
       guard settings.supportsDepthData else {
-        throw RuntimeError("Depth Data is only available in processed photo formats such as JPEG or HEIC - not in RAW/DNG!"
+        throw RuntimeError(
+          "Depth Data is only available in processed photo formats such as JPEG or HEIC - not in RAW/DNG!"
         )
       }
       if enableDepthData && !output.isDepthDataDeliverySupported {
@@ -147,7 +149,8 @@ extension CapturePhotoSettings {
     // enableCameraCalibrationDataDelivery={...}
     if let enableCameraCalibrationDataDelivery {
       if enableCameraCalibrationDataDelivery && !output.isCameraCalibrationDataDeliverySupported {
-        throw RuntimeError("`enableCameraCalibrationDataDelivery` is not supported on this PhotoOutput!"
+        throw RuntimeError(
+          "`enableCameraCalibrationDataDelivery` is not supported on this PhotoOutput!"
         )
       }
       settings.isCameraCalibrationDataDeliveryEnabled = enableCameraCalibrationDataDelivery

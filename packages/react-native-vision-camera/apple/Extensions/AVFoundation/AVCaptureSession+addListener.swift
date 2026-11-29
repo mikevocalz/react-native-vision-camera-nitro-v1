@@ -17,8 +17,9 @@ extension AVCaptureSession {
       object: self,
       queue: .main,
       using: listener)
-    return ListenerSubscription(remove: .native {
-      NotificationCenter.default.removeObserver(observer)
-    })
+    return ListenerSubscription(
+      remove: .native {
+        NotificationCenter.default.removeObserver(observer)
+      })
   }
 }

@@ -135,4 +135,13 @@ public final class HybridResizerSpec_cxx {
       return bridge.Result_void_.withError(error.toCpp())
     }
   }
+
+  public final func canResize(frame: HybridFrameSpec_cxx) -> bridge.Result_bool {
+    do {
+      let value = try __implementation.canResize(frame: frame.getHybridFrameSpec())
+      return bridge.Result_bool.withValue(value)
+    } catch {
+      return bridge.Result_bool.withError(error.toCpp())
+    }
+  }
 }

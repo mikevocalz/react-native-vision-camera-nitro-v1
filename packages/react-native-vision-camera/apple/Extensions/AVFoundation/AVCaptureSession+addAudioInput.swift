@@ -19,7 +19,8 @@ extension AVCaptureSession {
   }
   func addAudioConnection(to output: AVCaptureOutput) throws {
     guard let audioDevice = self.inputs.first(where: { $0.isMicrophone }) else {
-      throw RuntimeError("Tried to form a Connection between the Audio Device and Output \(output), but no Audio Device is attached to this CameraSession!"
+      throw RuntimeError(
+        "Tried to form a Connection between the Audio Device and Output \(output), but no Audio Device is attached to this CameraSession!"
       )
     }
     guard let audioPort = audioDevice.ports.first(where: { $0.mediaType == .audio }) else {

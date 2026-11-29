@@ -43,7 +43,8 @@ struct MetalResizerInputTextures {
         planeIndex: 1)
       return MetalResizerInputTextures(yPlane: yPlane, uvPlane: uvPlane)
     default:
-      throw RuntimeError("Unsupported input pixel format \(pixelFormat). "
+      throw RuntimeError(
+        "Unsupported input pixel format \(pixelFormat). "
           + "Expected kCVPixelFormatType_420YpCbCr8BiPlanarFullRange.")
     }
   }
