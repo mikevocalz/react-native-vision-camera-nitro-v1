@@ -31,4 +31,21 @@ void NativeBufferHelper::releaseHardwareBufferPointer(jni::alias_ref<jni::JClass
 #endif
 }
 
+jboolean NativeBufferHelper::canLockForCpuRead(jni::alias_ref<jni::JClass>, jni::alias_ref<jni::JObject> hardwareBufferBoxed) {
+#if __ANDROID_API__ >= 26
+  // A CPU-read usage flag does not guarantee that the buffer can be mapped
+  // (camera buffers on the CI emulator fail AHardwareBuffer_lock), so lock and
+  // unlock once to find out.
+  AHardwareBuffer* hardwareBuffer = AHardwareBuffer_fromHardwareBuffer(jni::Environment::current(), hardwareBufferBoxed.get());
+  void* address = nullptr;
+  if (AHardwareBuffer_lock(hardwareBuffer, AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, -1, nullptr, &address) != 0) {
+    return JNI_FALSE;
+  }
+  AHardwareBuffer_unlock(hardwareBuffer, nullptr);
+  return JNI_TRUE;
+#else
+  return JNI_FALSE;
+#endif
+}
+
 } // namespace margelo::nitro::camera
