@@ -15,7 +15,6 @@ import com.margelo.nitro.camera.HybridCameraSessionSpec
 import com.margelo.nitro.camera.InterruptionReason
 import com.margelo.nitro.camera.ListenerSubscription
 import com.margelo.nitro.camera.extensions.getCameraInfo
-import com.margelo.nitro.camera.extensions.mapToArray
 import com.margelo.nitro.camera.public.NativeCameraOutput
 import com.margelo.nitro.camera.session.ActiveCameraSession
 import com.margelo.nitro.camera.session.ActiveCameraSessionMulti
@@ -125,12 +124,12 @@ class HybridCameraSession(
           // Notify all outputs that their use-cases are now attached to the Camera
           allPreparedUseCases.forEach { it.notifyAttached() }
           activeSession = ActiveCameraSessionMulti(concurrentCamera, this)
-          val controllers = concurrentCamera.cameras.mapToArray { HybridCameraController(it) }
+          val controllers = concurrentCamera.cameras.map { HybridCameraController(it) }
           controllers.forEachIndexed { i, controller ->
             val connection = connections[i]
             controller.applyInitialConfig(connection.initialZoom, connection.initialExposureBias, ::onError)
           }
-          return@async controllers
+          return@async controllers.toTypedArray<HybridCameraControllerSpec>()
         }
       }
     }
