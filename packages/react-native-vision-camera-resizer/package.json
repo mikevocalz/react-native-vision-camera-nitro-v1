@@ -66,13 +66,13 @@
   },
   "devDependencies": {
     "@types/react": "19.3.0",
-    "nitrogen": "1.0.0-alpha.nightly.138.g43e09c161101",
+    "nitrogen": "1.0.0-nightly.145.g8bde43445887",
     "react": "19.3.0",
     "react-native": "0.88.1",
-    "react-native-nitro-modules": "1.0.0-alpha.nightly.138.g43e09c161101",
+    "react-native-nitro-modules": "1.0.0-nightly.145.g8bde43445887",
     "react-native-vision-camera": "workspace:*",
     "typescript": "7.0.2",
-    "nitro-core": "1.0.0-alpha.nightly.138.g43e09c161101"
+    "nitro-core": "1.0.0-nightly.145.g8bde43445887"
   },
   "peerDependencies": {
     "react": "*",
